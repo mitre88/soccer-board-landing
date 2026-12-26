@@ -82,7 +82,7 @@ We do not sell, trade, or rent your personal information to third parties.`,
 - **Portability**: Receive your data in a structured format
 - **Objection**: Object to processing of your personal data
 
-To exercise these rights, contact us at privacy@soccerboard.app`,
+To exercise these rights, contact us at bedr10_capacitacion@hotmail.com`,
             },
             {
               title: "7. Children's Privacy",
@@ -102,7 +102,7 @@ The free tactical board keeps your board in the local storage of your browser, s
               title: "10. Contact Us",
               content: `If you have questions about this Privacy Policy, please contact us:
 
-Email: privacy@soccerboard.app
+Email: bedr10_capacitacion@hotmail.com
 Website: https://soccer-board-landing.vercel.app
 Address: Nextechia, Mexico City, Mexico`,
             },

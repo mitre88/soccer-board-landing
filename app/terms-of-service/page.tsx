@@ -107,7 +107,7 @@ Any disputes shall be resolved through binding arbitration in Mexico City, Mexic
               title: "11. Contact",
               content: `For questions about these Terms, contact us:
 
-Email: legal@soccerboard.app
+Email: bedr10_capacitacion@hotmail.com
 Website: https://soccer-board-landing.vercel.app
 Address: Nextechia, Mexico City, Mexico`,
             },

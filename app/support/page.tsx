@@ -74,7 +74,7 @@ export default function Support() {
         {/* Contact cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-16">
           <a
-            href="mailto:support@soccerboard.app"
+            href="mailto:bedr10_capacitacion@hotmail.com"
             className="bg-gradient-to-br from-blue-900/40 to-blue-950/20 border-blue-600/30 rounded-2xl p-6 border hover:-translate-y-1 transition-all duration-200"
           >
             <div className="text-white/70 mb-3">
@@ -84,7 +84,7 @@ export default function Support() {
             </div>
             <h2 className="text-white font-bold mb-1">Email Support</h2>
             <p className="text-white/60 text-xs mb-3">Write to us about the app</p>
-            <span className="text-electric-light text-sm font-semibold">support@soccerboard.app</span>
+            <span className="text-electric-light text-sm font-semibold break-all">bedr10_capacitacion@hotmail.com</span>
           </a>
           <StoreLink
             place="support"
@@ -131,7 +131,7 @@ export default function Support() {
             Write to us
           </h2>
           <a
-            href="mailto:support@soccerboard.app"
+            href="mailto:bedr10_capacitacion@hotmail.com"
             className="inline-flex items-center gap-2 bg-electric-deep hover:bg-electric-deeper text-white font-semibold px-6 py-3 rounded-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-electric/30"
           >
             <svg viewBox="0 0 20 20" className="w-4 h-4" fill="currentColor">

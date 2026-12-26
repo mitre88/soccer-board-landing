@@ -69,7 +69,7 @@ export default function Footer() {
                 { label: "Privacy Policy", href: "/privacy-policy" },
                 { label: "Terms of Service", href: "/terms-of-service" },
                 { label: "Support", href: "/support" },
-                { label: "Contact", href: "mailto:hello@soccerboard.app" },
+                { label: "Contact", href: "mailto:bedr10_capacitacion@hotmail.com" },
               ].map((link) => (
                 <li key={link.label}>
                   <a
