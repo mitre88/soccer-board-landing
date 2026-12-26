@@ -18,7 +18,7 @@ export default function TermsOfService() {
             </svg>
             Back to Soccer Board
           </Link>
-          <span className="text-white/30 text-xs">Last updated: January 1, 2026</span>
+          <span className="text-white/30 text-xs">Last updated: December 25, 2026</span>
         </div>
       </div>
 
@@ -38,24 +38,20 @@ These Terms constitute a legally binding agreement between you and Nextechia ("C
               title: "2. Description of Service",
               content: `Soccer Board is an iOS application that provides:
 - Tactical whiteboard tools for soccer/football coaching
-- AI-powered tactical suggestions via Apple Intelligence
-- Team and roster management features
-- Photo overlay capabilities for tactical planning
-- Formation templates and management
+- An AI coach that runs on your device
+- Teams, lineups and saved setups
+- A photo of your field on the board
+- Formation presets for 11-a-side, 7-a-side and futsal
 
-The App is available in Free and Pro (subscription) tiers, as described in the app and on our website.`,
+The App is sold on the App Store as a one-time purchase, with no in-app purchases.
+
+This website also offers a free tactical board that works in the browser, with no account.`,
             },
             {
-              title: "3. Subscriptions and Payments",
-              content: `**Free Tier**: Available at no charge with limited features as described in the app.
+              title: "3. Purchase",
+              content: `The App is a one-time purchase through the Apple App Store. There are no subscriptions and no in-app purchases.
 
-**Pro Subscription**:
-- Billed monthly or annually through Apple App Store
-- Automatically renews unless cancelled at least 24 hours before the renewal date
-- Managed through your Apple ID account settings
-- No refunds for partial subscription periods unless required by applicable law
-
-To cancel, go to Settings > Apple ID > Subscriptions on your iPhone.`,
+Payment and refunds are handled by Apple under the terms of the App Store.`,
             },
             {
               title: "4. User Conduct",
@@ -76,8 +72,8 @@ You are granted a limited, non-exclusive, non-transferable license to use the Ap
 User-generated content (your tactical boards, formations, and team data) remains yours. By using the App, you grant us no rights to your content.`,
             },
             {
-              title: "6. Apple Intelligence and AI Features",
-              content: `Soccer Board's AI features (Kicko's suggestions) are powered by Apple Intelligence and run entirely on-device.
+              title: "6. AI Features",
+              content: `The AI coach runs entirely on your device. It needs a compatible iPhone or iPad, with on-device AI turned on in Settings and a supported language. Without it, suggestions are rule-based and labeled that way.
 
 AI suggestions are provided for informational and coaching assistance purposes only. They are not guaranteed to be accurate or suitable for every situation. Nextechia is not responsible for outcomes resulting from following AI-generated tactical suggestions.`,
             },
@@ -112,7 +108,7 @@ Any disputes shall be resolved through binding arbitration in Mexico City, Mexic
               content: `For questions about these Terms, contact us:
 
 Email: legal@soccerboard.app
-Website: https://soccerboard.app
+Website: https://soccer-board-landing.vercel.app
 Address: Nextechia, Mexico City, Mexico`,
             },
           ].map((section) => (

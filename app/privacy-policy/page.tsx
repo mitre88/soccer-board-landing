@@ -18,7 +18,7 @@ export default function PrivacyPolicy() {
             </svg>
             Back to Soccer Board
           </Link>
-          <span className="text-white/30 text-xs">Last updated: January 1, 2026</span>
+          <span className="text-white/30 text-xs">Last updated: December 25, 2026</span>
         </div>
       </div>
 
@@ -36,50 +36,39 @@ Please read this Privacy Policy carefully. By using Soccer Board, you agree to t
             },
             {
               title: "2. Information We Collect",
-              content: `We may collect the following types of information:
+              content: `The App does not collect any data.
 
-**Information You Provide:**
-- Team names, player names, and formation data you create in the app
-- Photos you choose to import for tactical overlay
-- Support requests and feedback you send us
+**What stays on your device:**
+- Team names, player names, lineups, setups and drawings you create in the App
+- A photo of your field, if you add one
+- What you tell the AI coach
 
-**Information Collected Automatically:**
-- Device type and operating system version
-- App usage statistics and crash reports (via Apple's analytics, if enabled)
-- In-app purchase history (managed by Apple)
+**What we receive only if you send it:**
+- Support requests and feedback you write to us
 
 **Information We Do NOT Collect:**
 - Your precise location
 - Your contacts or address book
-- Personal identification information beyond what you voluntarily provide`,
+- Usage statistics from the App`,
             },
             {
               title: "3. How We Use Your Information",
-              content: `We use the collected information to:
-- Provide, maintain, and improve the Soccer Board app
-- Process in-app purchases and subscriptions (via Apple)
-- Send technical notices and support messages
-- Analyze usage patterns to improve user experience
-- Comply with legal obligations
+              content: `We use the messages you send us to answer them and to improve the App.
 
-All AI features (Kicko's tactical suggestions) run entirely on-device using Apple Intelligence. We never transmit your tactical data to our servers for AI processing.`,
+The App Store handles the purchase. We never see your payment details.
+
+The AI coach runs on your device. What you type and what is on your board are not sent to us.`,
             },
             {
               title: "4. Data Storage and Security",
-              content: `Your tactical boards, formations, and team data are stored:
-- Locally on your device
-- In iCloud (if you have iCloud sync enabled in iOS settings)
-
-We implement appropriate technical and organizational security measures to protect your information against unauthorized access, alteration, disclosure, or destruction.`,
+              content: `Your tactical boards, lineups, setups and team data are stored locally on your device.`,
             },
             {
               title: "5. Third-Party Services",
-              content: `Soccer Board uses the following third-party services:
+              content: `Soccer Board relies on the following services:
 
-- **Apple App Store**: For app distribution and in-app purchases. Subject to Apple's Privacy Policy.
-- **Apple Intelligence**: For on-device AI features. No data leaves your device.
-- **Apple iCloud**: For optional data sync between your devices.
-- **Firebase Crashlytics** (optional): For crash reporting to improve stability.
+- **Apple App Store**: For distribution and for the purchase of the App. Subject to Apple's Privacy Policy.
+- **On-device AI**: Provided by the operating system on compatible devices. No data leaves your device.
 
 We do not sell, trade, or rent your personal information to third parties.`,
             },
@@ -101,14 +90,20 @@ To exercise these rights, contact us at privacy@soccerboard.app`,
             },
             {
               title: "8. Changes to This Policy",
-              content: `We may update this Privacy Policy from time to time. We will notify you of any changes by updating the "Last updated" date at the top of this policy and sending an in-app notification for material changes.`,
+              content: `We may update this Privacy Policy from time to time. We will show any change by updating the "Last updated" date at the top of this policy.`,
             },
             {
-              title: "9. Contact Us",
+              title: "9. This Website",
+              content: `This website counts visits and which App Store button is pressed with Vercel Web Analytics. It sets no cookies and keeps no profile of you.
+
+The free tactical board keeps your board in the local storage of your browser, so it is still there when you come back. It is not sent to us. Clearing the site data of your browser deletes it.`,
+            },
+            {
+              title: "10. Contact Us",
               content: `If you have questions about this Privacy Policy, please contact us:
 
 Email: privacy@soccerboard.app
-Website: https://soccerboard.app
+Website: https://soccer-board-landing.vercel.app
 Address: Nextechia, Mexico City, Mexico`,
             },
           ].map((section) => (
