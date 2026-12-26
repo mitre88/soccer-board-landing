@@ -11,8 +11,12 @@ const page = (name) => {
   assert.ok(fs.existsSync(file), `${name}.html was not built: run \`npm run build\` first`);
   return fs.readFileSync(file, "utf8");
 };
-const appId = fs.readFileSync(path.join(root, "lib/appStore.ts"), "utf8").match(/export const appId = "(\d+)"/)[1];
+const source = fs.readFileSync(path.join(root, "lib/appStore.ts"), "utf8");
+const appId = source.match(/export const appId = "(\d+)"/)[1];
+const token = source.match(/export const providerToken = "([^"]*)"/)[1];
+const campaign = source.match(/export const campaign = "([^"]+)"/)[1];
 const store = `https://apps.apple.com/app/id${appId}`;
+const link = store + (token ? `?pt=${token}&ct=${campaign}&mt=8` : "");
 
 const board = page("board");
 // The board is in the HTML before any script runs: one pitch for each way of holding the screen, 22 players and a ball on each.
@@ -35,6 +39,10 @@ for (const name of ["index", "board", "support", "privacy-policy", "terms-of-ser
   assert.ok(html.includes(`name="apple-itunes-app" content="app-id=${appId}"`), `${name}: the Safari banner of the app`);
   for (const [address] of html.matchAll(/https:\/\/apps\.apple\.com[^"'\\<\s]*/g)) {
     assert.ok(address.startsWith(store), `${name}: ${address} is not the listing`);
+  }
+  // Every button carries the whole link, campaign included.
+  for (const [, href] of html.matchAll(/href="(https:\/\/apps\.apple\.com[^"]*)"/g)) {
+    assert.equal(href.replaceAll("&amp;", "&"), link, `${name}: a store button without the campaign link`);
   }
 }
 assert.ok([home, board, page("support")].every((html) => html.includes(`href="${store}`)), "the store link on the pages that offer the app");

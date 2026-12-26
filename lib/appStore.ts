@@ -7,9 +7,10 @@ export const appName = "SoccerBoard Tactics AI";
  * One campaign for the whole site, because Apple hides any figure under 5; the place of the click
  * travels in the analytics event instead. The provider token is made once in App Store Connect
  * (Analytics → Campaigns) and cannot be invented: while it is empty the link carries no campaign.
- * After a change, run `python3 scripts/qr.py`.
+ * After a change, run `python3 scripts/qr.py`: a longer address makes a QR with more modules, and
+ * `npm run check` says which size to show it at.
  */
-export const providerToken = "";
+export const providerToken = "127989938";
 export const campaign = "soccerboardweb";
 
 /** No country in the address: Apple sends each visitor to the store of their own country. */

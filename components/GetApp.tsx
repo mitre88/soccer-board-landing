@@ -73,7 +73,7 @@ export function GetApp({ place, boardLink = false }: { place: string; boardLink?
             />
             <div className="hidden flex-col items-center gap-3 md:flex lg:flex-row lg:gap-4">
               <div className="rounded-xl bg-white p-2.5">
-                <Image src="/app/qr.svg" alt={`QR code that opens ${appName} on the App Store`} width={108} height={108} unoptimized />
+                <Image src="/app/qr.svg" alt={`QR code that opens ${appName} on the App Store`} width={135} height={135} className="max-w-none" unoptimized />
               </div>
               <p className="max-w-[9rem] text-center text-sm leading-snug text-white/70 lg:text-left">Scan it with your iPhone camera</p>
             </div>

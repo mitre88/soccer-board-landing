@@ -172,6 +172,11 @@ assert.equal(store.match(/export const campaign = "([^"]+)"/)[1], "soccerboardwe
 const token = store.match(/export const providerToken = "([^"]*)"/)[1];
 const qr = read("public/app/qr.svg").match(/<title>([^<]+)<\/title>/)[1].replace(/&amp;/g, "&");
 assert.equal(qr, `https://apps.apple.com/app/id${appId}` + (token ? `?pt=${token}&ct=soccerboardweb&mt=8` : ""), "the QR opens the same address as the buttons: run scripts/qr.py");
+// The QR is shown at a whole number of pixels for each module, so every module is as wide as the next.
+const modules = Number(read("public/app/qr.svg").match(/viewBox="0 0 (\d+) \1"/)[1]);
+const shown = read("components/GetApp.tsx").match(/src="\/app\/qr\.svg"[^>]*width=\{(\d+)\} height=\{(\d+)\}/);
+assert.ok(shown && shown[1] === shown[2], "the QR is square on the page");
+assert.ok(Number(shown[1]) % modules === 0 && Number(shown[1]) / modules >= 3, `the QR has ${modules} modules a side: show it at a multiple of that, 3 px a module or more`);
 assert.ok(read("public/app/badge-en.svg").includes("Download_on_the_App_Store_Badge"), "Apple's own badge");
 
 // ---- the pages: every App Store link is built by storeLink(), and the price is left to the listing
