@@ -1,3 +1,4 @@
+import Link from "next/link";
 import FormationDots from "./ui/FormationDots";
 
 export default function FormationShowcase() {
@@ -18,9 +19,9 @@ export default function FormationShowcase() {
           <h2 className="text-4xl sm:text-5xl font-black text-white mt-3 tracking-tight">
             Every system at your fingertips
           </h2>
-          <p className="text-white/50 text-lg mt-4 max-w-lg mx-auto">
-            Switch between formations instantly. Watch your players transition
-            to their new positions in real time.
+          <p className="text-white/60 text-lg mt-4 max-w-lg mx-auto">
+            Switch between formations and watch your players move to their
+            new positions.
           </p>
         </div>
 
@@ -38,7 +39,7 @@ export default function FormationShowcase() {
               description:
                 "Two banks of four with two strikers. Excellent defensive shape and wide coverage.",
               color: "from-blue-900/40 to-blue-950/20 border-blue-600/30",
-              badge: "Most Used",
+              badge: "Two banks of four",
             },
             {
               formation: "4-3-3",
@@ -46,7 +47,7 @@ export default function FormationShowcase() {
               description:
                 "Three forwards create width and overload. Ideal for high-possession teams.",
               color: "from-purple-900/40 to-purple-950/20 border-purple-600/30",
-              badge: "Popular",
+              badge: "Front three",
             },
             {
               formation: "3-5-2",
@@ -54,7 +55,7 @@ export default function FormationShowcase() {
               description:
                 "Five midfielders control the center. Wing-backs provide attacking width.",
               color: "from-red-900/40 to-red-950/20 border-red-600/30",
-              badge: "Tactical",
+              badge: "Wing-backs",
             },
           ].map((card) => (
             <div
@@ -69,7 +70,7 @@ export default function FormationShowcase() {
                   {card.badge}
                 </span>
               </div>
-              <p className="text-white/50 text-xs uppercase tracking-wider mb-2">
+              <p className="text-white/60 text-xs uppercase tracking-wider mb-2">
                 {card.style}
               </p>
               <p className="text-white/70 text-sm leading-relaxed">
@@ -79,11 +80,29 @@ export default function FormationShowcase() {
           ))}
         </div>
 
-        {/* More formations note */}
-        <div className="text-center mt-8">
-          <p className="text-white/30 text-sm">
-            + 15 more formations including 4-2-3-1, 5-3-2, 3-4-3 and more
+        {/* The rest of the presets, and where to try them */}
+        <div className="text-center mt-10">
+          <p className="text-white/60 text-sm">
+            Also 4-2-3-1, 5-3-2 and 3-4-3. The app adds 7-a-side and futsal.
           </p>
+          <Link
+            href="/board"
+            className="group mt-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-white/15"
+          >
+            Try all six on the free board
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+            >
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </Link>
         </div>
       </div>
     </section>

@@ -7,6 +7,10 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      screens: {
+        // A phone held on its side.
+        short: { raw: "(orientation: landscape) and (max-height: 520px)" },
+      },
       fontFamily: {
         sans: [
           "system-ui",
@@ -30,7 +34,17 @@ const config: Config = {
           DEFAULT: "#2196F3",
           light: "#64B5F6",
           bright: "#42A5F5",
+          // Fills that carry white text.
+          deep: "#1976D2",
+          deeper: "#1565C0",
         },
+        // The two teams of the board, and the yellow of its drawings.
+        kit: {
+          home: "#1565C0",
+          away: "#C62828",
+          keeper: "#F4F6F4",
+        },
+        sun: "#FFD54F",
         surface: {
           DEFAULT: "#0A0A0A",
           elevated: "#111111",

@@ -2,11 +2,9 @@ import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import FeatureSection from "@/components/FeatureSection";
 import FormationShowcase from "@/components/FormationShowcase";
-import KickoSection from "@/components/KickoSection";
 import AppPreview from "@/components/AppPreview";
 import LanguageSupport from "@/components/LanguageSupport";
-import Testimonials from "@/components/Testimonials";
-import Pricing from "@/components/Pricing";
+import { GetApp } from "@/components/GetApp";
 import Footer from "@/components/Footer";
 
 export default function Home() {
@@ -16,11 +14,9 @@ export default function Home() {
       <Hero />
       <FeatureSection />
       <FormationShowcase />
-      <KickoSection />
       <AppPreview />
       <LanguageSupport />
-      <Testimonials />
-      <Pricing />
+      <GetApp place="home" boardLink />
       <Footer />
     </main>
   );

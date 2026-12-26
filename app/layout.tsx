@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
+import { appId, appName, listing, storeLink } from "@/lib/appStore";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://soccer-board-landing.vercel.app"),
   title: "Soccer Board — AI Tactical Whiteboard for Coaches",
   description:
-    "Draw formations, plan plays, and get AI-powered tactical suggestions. The premium iOS tactical board for soccer coaches who think three moves ahead.",
+    "A tactical board for soccer coaches with an AI coach that runs on your iPhone. Build lineups, draw plays, and try the free board in your browser.",
+  // Safari on iPhone offers the app at the top of every page.
+  itunes: { appId },
   keywords: [
     "soccer tactics",
     "football coaching",
@@ -16,6 +21,7 @@ export const metadata: Metadata = {
     "football tactics",
     "team management",
     "iOS soccer app",
+    "free tactical board",
   ],
   authors: [{ name: "Nextechia" }],
   creator: "Nextechia",
@@ -23,7 +29,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Soccer Board — AI Tactical Whiteboard for Coaches",
     description:
-      "Draw formations, plan plays, and get AI-powered tactical suggestions. The premium iOS app for soccer coaches.",
+      "A tactical board for soccer coaches with an AI coach that runs on your iPhone. Try the free board in your browser.",
     url: "https://soccer-board-landing.vercel.app",
     siteName: "Soccer Board",
     images: [
@@ -41,7 +47,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Soccer Board — AI Tactical Whiteboard for Coaches",
     description:
-      "Draw formations, plan plays, and get AI-powered tactical suggestions. Premium iOS app for coaches.",
+      "A tactical board for soccer coaches with an AI coach that runs on your iPhone. Try the free board in your browser.",
     images: ["/og-image.svg"],
   },
   robots: {
@@ -63,21 +69,12 @@ export const metadata: Metadata = {
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "Soccer Board",
+  name: appName,
   description:
-    "AI-powered tactical whiteboard for soccer coaches. Draw formations, plan plays, manage teams.",
-  operatingSystem: "iOS 17+",
+    "Tactical whiteboard for soccer coaches with an on-device AI coach. Build lineups, draw plays, save setups.",
+  operatingSystem: `iOS ${listing.minimumOS} or later`,
   applicationCategory: "SportsApplication",
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "USD",
-  },
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.9",
-    ratingCount: "847",
-  },
+  installUrl: storeLink(),
   author: {
     "@type": "Organization",
     name: "Nextechia",
@@ -102,7 +99,10 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
       </head>
-      <body className="bg-surface text-white antialiased">{children}</body>
+      <body className="bg-surface text-white antialiased">
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }

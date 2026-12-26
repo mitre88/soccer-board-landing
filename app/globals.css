@@ -17,6 +17,9 @@
 html {
   scroll-behavior: smooth;
   overflow-x: hidden;
+  color-scheme: dark;
+  /* Room for the fixed menu bar when a link or the Tab key scrolls the page. */
+  scroll-padding-top: 5.5rem;
 }
 
 body {
@@ -24,6 +27,9 @@ body {
   background: #0A0A0A;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
   overflow-x: hidden;
+  /* Where it is supported, clip keeps the page from scrolling sideways without making the body a scroll box,
+     so sticky elements can follow the page. */
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -50,17 +56,12 @@ body {
   background: #2196F3;
 }
 
-/* Pitch SVG animations */
+/* Pitch on the home page: lines draw in, players arrive, then the runs appear */
 .pitch-line {
   stroke-dasharray: 1000;
   stroke-dashoffset: 1000;
-  animation: drawLine 2.5s ease-in-out forwards;
+  animation: drawLine 2.2s cubic-bezier(0.65, 0, 0.35, 1) forwards;
 }
-
-.pitch-line-delay-1 { animation-delay: 0.3s; }
-.pitch-line-delay-2 { animation-delay: 0.6s; }
-.pitch-line-delay-3 { animation-delay: 0.9s; }
-.pitch-line-delay-4 { animation-delay: 1.2s; }
 
 @keyframes drawLine {
   to {
@@ -68,42 +69,48 @@ body {
   }
 }
 
-/* Player dot animations */
-.player-dot {
-  animation: playerAppear 0.4s ease-out forwards;
-  opacity: 0;
+.hero-rise {
+  animation: heroRise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@keyframes playerAppear {
+@keyframes heroRise {
   from {
     opacity: 0;
-    transform: scale(0);
-    transform-origin: center;
+    transform: translateY(30px);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: none;
   }
 }
 
-.player-dot-delay-1 { animation-delay: 1.0s; }
-.player-dot-delay-2 { animation-delay: 1.2s; }
-.player-dot-delay-3 { animation-delay: 1.4s; }
-.player-dot-delay-4 { animation-delay: 1.6s; }
-.player-dot-delay-5 { animation-delay: 1.8s; }
-.player-dot-delay-6 { animation-delay: 2.0s; }
-.player-dot-delay-7 { animation-delay: 2.2s; }
-.player-dot-delay-8 { animation-delay: 2.4s; }
-.player-dot-delay-9 { animation-delay: 2.6s; }
-.player-dot-delay-10 { animation-delay: 2.8s; }
-.player-dot-delay-11 { animation-delay: 3.0s; }
+.hero-token {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: heroTokenIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
 
-/* Arrow path animations */
-.tactic-arrow {
-  stroke-dasharray: 500;
-  stroke-dashoffset: 500;
-  animation: drawLine 1.5s ease-in-out forwards;
-  animation-delay: 3.2s;
+@keyframes heroTokenIn {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hero-runs {
+  opacity: 0;
+  animation: heroRunsIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) 2.3s forwards;
+}
+
+@keyframes heroRunsIn {
+  to {
+    opacity: 1;
+  }
 }
 
 /* Particle background */
@@ -196,4 +203,562 @@ body {
   background: #000;
   border-radius: 20px;
   z-index: 10;
+}
+
+/* ------------------------------------------------------------------ Keyboard focus */
+
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #64B5F6;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ------------------------------------------------------------------ Free board */
+
+.board-shell {
+  /* Height taken by everything that shares the screen with the pitch. */
+  --board-chrome: 228px;
+  --board-accent: #1976D2;
+  --board-accent-pressed: #1565C0;
+  --board-chosen: #2E7D32;
+  --board-chosen-edge: #66BB6A;
+  --board-surface: rgba(26, 26, 46, 0.72);
+  --board-edge: rgba(255, 255, 255, 0.1);
+  /* A column, not a grid: the tools can then stay in view while the whole board scrolls under them. */
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.board-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.board-pitch {
+  position: relative;
+  width: clamp(240px, calc((100dvh - var(--board-chrome)) * 1.5), 100%);
+  aspect-ratio: 111 / 74;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #1B5E20;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 34px 80px -34px rgba(46, 125, 50, 0.6),
+    0 18px 44px -18px rgba(0, 0, 0, 0.9);
+}
+
+.board-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.board-svg[data-tool="free"],
+.board-svg[data-tool="arrow"] {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.board-svg[data-tool="free"] .board-token,
+.board-svg[data-tool="arrow"] .board-token {
+  pointer-events: none;
+}
+
+.board-token {
+  cursor: grab;
+  touch-action: none;
+  transition: transform 140ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* The token that has the focus wears a ring drawn in the pitch instead of the browser's outline. */
+.board-token:focus,
+.board-token:focus-visible {
+  outline: none;
+}
+
+/* A new formation: players run to their places in kick-off order. */
+.board-token[data-glide] {
+  transition: transform 560ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--i) * 26ms);
+}
+
+.board-token[data-held] {
+  cursor: grabbing;
+  transition: none;
+}
+
+.board-token[data-held] .board-token-art {
+  opacity: 0;
+}
+
+.board-ring {
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+
+.board-token:focus .board-ring {
+  opacity: 1;
+}
+
+.board-lift {
+  pointer-events: none;
+}
+
+/* Out of sight until the keyboard reaches it. */
+.board-skip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 5;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.board-skip:focus {
+  width: auto;
+  height: auto;
+  padding: 8px 12px;
+  overflow: visible;
+  clip-path: none;
+  border-radius: 10px;
+  background: #0A0A0A;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.board-toolbar,
+.board-panel {
+  border: 1px solid var(--board-edge);
+  background: var(--board-surface);
+}
+
+.board-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 6px;
+  overflow-x: auto;
+  border-radius: 16px;
+}
+
+.board-tools {
+  display: flex;
+  gap: 2px;
+}
+
+.board-rule {
+  align-self: stretch;
+  flex: none;
+  width: 1px;
+  margin: 6px 3px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.board-tool,
+.board-ink,
+.board-chip,
+.board-primary,
+.board-quiet {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.board-tool,
+.board-ink {
+  display: inline-flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 48px;
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.74);
+  transition:
+    background-color 160ms ease-out,
+    color 160ms ease-out,
+    transform 160ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.board-tool {
+  width: 40px;
+}
+
+.board-ink {
+  width: 32px;
+}
+
+.board-tool:hover:not(:disabled),
+.board-ink:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+}
+
+.board-tool:active:not(:disabled),
+.board-ink:active {
+  transform: scale(0.93);
+}
+
+.board-tool[aria-pressed="true"] {
+  background: var(--board-accent);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+}
+
+.board-tool:disabled {
+  color: rgba(255, 255, 255, 0.28);
+  cursor: not-allowed;
+}
+
+.board-tool-label {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.board-ink span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  color: #0A0A0A;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+  transition: box-shadow 160ms ease-out;
+}
+
+.board-ink[aria-pressed="true"] span {
+  box-shadow:
+    0 0 0 2px #14142A,
+    0 0 0 4px #fff;
+}
+
+.board-panel {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  padding: 16px;
+  border-radius: 20px;
+}
+
+.board-panel:focus {
+  outline: none;
+}
+
+.board-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out,
+    color 160ms ease-out,
+    transform 160ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.board-chip:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.board-chip:active {
+  transform: scale(0.96);
+}
+
+.board-chip[aria-pressed="true"] {
+  border-color: var(--board-chosen-edge);
+  background: var(--board-chosen);
+  color: #fff;
+}
+
+/* The chosen formation carries a mark as well as a colour. */
+.board-chip[aria-pressed="true"]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.board-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.board-primary,
+.board-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 14px;
+  font-weight: 700;
+  transition:
+    background-color 160ms ease-out,
+    box-shadow 160ms ease-out,
+    opacity 160ms ease-out,
+    transform 160ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.board-primary {
+  height: 48px;
+  background: var(--board-accent);
+  color: #fff;
+  font-size: 15px;
+}
+
+.board-primary:hover:not(:disabled) {
+  background: var(--board-accent-pressed);
+  box-shadow: 0 12px 30px -12px rgba(33, 150, 243, 0.8);
+  transform: translateY(-1px);
+}
+
+.board-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.board-primary:disabled {
+  cursor: progress;
+  opacity: 0.65;
+}
+
+.board-quiet {
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+}
+
+.board-quiet:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.board-quiet:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.board-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.board-note svg {
+  margin-top: 1px;
+}
+
+.board-note span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A phone held upright: the pitch stands up too. */
+@media (max-width: 639px) and (orientation: portrait) {
+  .board-shell {
+    --board-chrome: 164px;
+  }
+
+  /* The tools stay in reach under the menu bar while the pitch fills the rest of the screen. */
+  .board-toolbar {
+    position: sticky;
+    top: 76px;
+    z-index: 20;
+    background: rgba(20, 20, 38, 0.96);
+  }
+
+  .board-pitch {
+    width: clamp(220px, calc((100dvh - var(--board-chrome)) * 0.6667), 100%);
+    aspect-ratio: 74 / 111;
+  }
+
+  .board-landscape-only {
+    display: none;
+  }
+}
+
+/* Narrow phones: the same tools, a little closer together. */
+@media (max-width: 379px) {
+  .board-toolbar {
+    padding: 5px 4px;
+  }
+
+  .board-tool {
+    width: 36px;
+  }
+
+  .board-ink {
+    width: 28px;
+  }
+
+  .board-rule {
+    margin: 6px 1px;
+  }
+
+  .board-tool-label {
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 339px) {
+  .board-tool {
+    width: 32px;
+  }
+
+  .board-ink {
+    width: 25px;
+  }
+
+  .board-ink span {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@media not all and (max-width: 639px) and (orientation: portrait) {
+  .board-portrait-only {
+    display: none;
+  }
+}
+
+/* Tablets: lineups and the image button side by side under the pitch. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .board-toolbar {
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .board-panel {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Desktop: tools, pitch and lineups in one row, like a coach's desk. */
+@media (min-width: 1024px) {
+  .board-shell {
+    --board-chrome: 236px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 288px;
+    align-items: start;
+    gap: 20px;
+  }
+
+  .board-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    overflow: visible;
+  }
+
+  .board-tools {
+    flex-direction: column;
+  }
+
+  .board-rule {
+    width: auto;
+    height: 1px;
+    margin: 4px 6px;
+  }
+
+  .board-tool {
+    width: 64px;
+    height: 56px;
+  }
+
+  .board-tool-label {
+    font-size: 11px;
+  }
+
+  .board-ink {
+    width: 64px;
+    height: 38px;
+  }
+}
+
+/* A phone on its side: everything in one row and no scrolling to reach the pitch. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .board-shell {
+    --board-chrome: 20px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(184px, 232px);
+    align-items: start;
+    gap: 10px;
+  }
+
+  .board-toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, 44px);
+    justify-content: start;
+    gap: 2px;
+    overflow: visible;
+  }
+
+  .board-tools {
+    display: contents;
+  }
+
+  .board-rule {
+    display: none;
+  }
+
+  .board-tool,
+  .board-ink {
+    width: 44px;
+    height: 46px;
+  }
+
+  .board-panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    max-height: calc(100dvh - 20px);
+    padding: 12px;
+    overflow-y: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .particle {
+    display: none;
+  }
 }

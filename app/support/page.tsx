@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { StoreLink } from "@/components/StoreLink";
 
 export const metadata: Metadata = {
   title: "Support — Soccer Board",
@@ -8,36 +9,36 @@ export const metadata: Metadata = {
 
 const faqs = [
   {
-    q: "How do I draw movement arrows on the pitch?",
-    a: "Tap the arrow tool in the bottom toolbar, then drag from any player dot to draw a tactical arrow. You can adjust the curve by dragging the midpoint of the arrow.",
+    q: "How do I draw on the pitch?",
+    a: "Pick a drawing tool on the board and drag on the pitch. You can draw arrows, curves and zones, and undo or redo each drawing.",
   },
   {
-    q: "How do I switch formations?",
-    a: "Tap the formation button (grid icon) in the toolbar and select from 18+ presets. Players will animate to their new positions. You can also drag players manually.",
+    q: "How do I set a formation?",
+    a: "Pick your team and format, then tell the coach your plan with quick options or in your own words. Tap Apply to board and your players move into place. After that, drag players to fine-tune the lineup.",
   },
   {
-    q: "How do Kicko's AI suggestions work?",
-    a: "Kicko uses Apple Intelligence running entirely on your device. He analyzes your formation, recent draws, and patterns to suggest tactical adjustments. No internet required for AI features.",
+    q: "How does the AI coach work?",
+    a: "Build my lineup turns your plan into a formation: the tactics engine places each player by position and the on-device AI explains why. Analyze my setup gives you up to 3 concrete adjustments, each naming the player to move, and you apply each one with a single tap.",
   },
   {
-    q: "Can I use Soccer Board offline?",
-    a: "Yes. All core features including tactical board, formations, and AI suggestions work completely offline. Internet is only needed for iCloud sync.",
+    q: "Which devices can run the AI?",
+    a: "The on-device AI needs a compatible iPhone or iPad, with on-device AI turned on in Settings and a supported language. Without it the coach still works: the tactics engine builds lineups and checks your setup, and the explanations are rule-based and labeled that way.",
   },
   {
-    q: "How do I share a tactical board with my players?",
-    a: "Tap the share icon (top right) and choose to export as image or share via AirDrop, Messages, WhatsApp, etc. Pro users can also export formation animations as video.",
+    q: "Can I use the app offline?",
+    a: "Yes. The coach is private, works offline and runs on your iPhone.",
   },
   {
-    q: "How do I cancel my Pro subscription?",
-    a: "Go to iPhone Settings > [Your Name] > Subscriptions > Soccer Board Pro > Cancel Subscription. Your Pro features remain until the end of the current billing period.",
+    q: "Is there a subscription?",
+    a: "No. You pay once on the App Store and there are no in-app purchases.",
   },
   {
-    q: "My data disappeared after updating. What do I do?",
-    a: "Your data is stored locally and in iCloud. Go to Settings > Soccer Board > iCloud Sync and ensure it's enabled. If the issue persists, contact us immediately at support@soccerboard.app.",
+    q: "Is the free board on this site the same as the app?",
+    a: "It is a part of it. On the free board you move players and the ball, pick a formation for each team, draw lines and arrows and save the picture. The app adds the AI coach, the 3D-style board with its cameras, saved teams and setups, and 7-a-side and futsal.",
   },
   {
-    q: "Is Soccer Board available on iPad?",
-    a: "Yes! Soccer Board is fully optimized for iPad with a larger pitch canvas. Perfect for presentations in the locker room or on the sideline.",
+    q: "Is the app available on iPad?",
+    a: "Yes. It runs on iPhone and iPad and requires iOS 26.4 or iPadOS 26.4 or later.",
   },
 ];
 
@@ -45,7 +46,7 @@ export default function Support() {
   return (
     <div className="min-h-screen bg-surface">
       {/* Header */}
-      <div className="border-b border-white/5">
+      <header className="border-b border-white/5">
         <div className="max-w-4xl mx-auto px-6 py-6 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 text-white/60 hover:text-white transition-colors text-sm">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
@@ -54,9 +55,9 @@ export default function Support() {
             Back to Soccer Board
           </Link>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-4xl mx-auto px-6 py-16">
+      <main className="max-w-4xl mx-auto px-6 py-16">
         {/* Hero */}
         <div className="text-center mb-16">
           <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-electric/10 border border-electric/20 flex items-center justify-center">
@@ -66,63 +67,38 @@ export default function Support() {
           </div>
           <h1 className="text-4xl font-black text-white mb-4">How can we help?</h1>
           <p className="text-white/50 text-lg max-w-xl mx-auto">
-            Find answers to common questions or get in touch with our support team.
+            Find answers to common questions or get in touch.
           </p>
         </div>
 
         {/* Contact cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-16">
-          {[
-            {
-              icon: (
-                <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-16">
+          <a
+            href="mailto:bedr10_capacitacion@hotmail.com"
+            className="bg-gradient-to-br from-blue-900/40 to-blue-950/20 border-blue-600/30 rounded-2xl p-6 border hover:-translate-y-1 transition-all duration-200"
+          >
+            <div className="text-white/70 mb-3">
+              <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="1.5">
                   <path d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-              ),
-              title: "Email Support",
-              description: "Get a response within 24 hours",
-              action: "support@soccerboard.app",
-              href: "mailto:support@soccerboard.app",
-              color: "from-blue-900/40 to-blue-950/20 border-blue-600/30",
-            },
-            {
-              icon: (
-                <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="1.5">
+            </div>
+            <h2 className="text-white font-bold mb-1">Email Support</h2>
+            <p className="text-white/60 text-xs mb-3">Write to us about the app</p>
+            <span className="text-electric-light text-sm font-semibold break-all">bedr10_capacitacion@hotmail.com</span>
+          </a>
+          <StoreLink
+            place="support"
+            className="bg-gradient-to-br from-pitch-dark/40 to-pitch-dark/20 border-pitch/30 rounded-2xl p-6 border hover:-translate-y-1 transition-all duration-200"
+          >
+            <div className="text-white/70 mb-3">
+              <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="1.5">
                   <path d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-              ),
-              title: "App Store Review",
-              description: "Rate us and leave feedback",
-              action: "Leave a Review",
-              href: "https://apps.apple.com",
-              color: "from-pitch-dark/40 to-pitch-dark/20 border-pitch/30",
-            },
-            {
-              icon: (
-                <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <path d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 01-.923 1.785A5.969 5.969 0 006 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337z" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              ),
-              title: "Community",
-              description: "Join coaches on Twitter/X",
-              action: "@SoccerBoardApp",
-              href: "https://twitter.com",
-              color: "from-purple-900/40 to-purple-950/20 border-purple-600/30",
-            },
-          ].map((card) => (
-            <a
-              key={card.title}
-              href={card.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`bg-gradient-to-br ${card.color} rounded-2xl p-6 border hover:-translate-y-1 transition-all duration-200`}
-            >
-              <div className="text-white/70 mb-3">{card.icon}</div>
-              <h3 className="text-white font-bold mb-1">{card.title}</h3>
-              <p className="text-white/40 text-xs mb-3">{card.description}</p>
-              <span className="text-electric-light text-sm font-semibold">{card.action}</span>
-            </a>
-          ))}
+            </div>
+            <h2 className="text-white font-bold mb-1">App Store</h2>
+            <p className="text-white/60 text-xs mb-3">Rate the app and leave feedback</p>
+            <span className="text-electric-light text-sm font-semibold">Open the listing</span>
+          </StoreLink>
         </div>
 
         {/* FAQ */}
@@ -151,12 +127,12 @@ export default function Support() {
         {/* Bottom CTA */}
         <div className="mt-16 text-center bg-surface-card rounded-2xl border border-white/5 p-10">
           <p className="text-white/50 mb-2">Still need help?</p>
-          <h3 className="text-2xl font-black text-white mb-4">
-            Our team is ready to help
-          </h3>
+          <h2 className="text-2xl font-black text-white mb-4">
+            Write to us
+          </h2>
           <a
-            href="mailto:support@soccerboard.app"
-            className="inline-flex items-center gap-2 bg-electric hover:bg-electric-bright text-white font-semibold px-6 py-3 rounded-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-electric/30"
+            href="mailto:bedr10_capacitacion@hotmail.com"
+            className="inline-flex items-center gap-2 bg-electric-deep hover:bg-electric-deeper text-white font-semibold px-6 py-3 rounded-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-electric/30"
           >
             <svg viewBox="0 0 20 20" className="w-4 h-4" fill="currentColor">
               <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
@@ -164,11 +140,8 @@ export default function Support() {
             </svg>
             Email Support
           </a>
-          <p className="text-white/25 text-xs mt-4">
-            Average response time: under 24 hours
-          </p>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

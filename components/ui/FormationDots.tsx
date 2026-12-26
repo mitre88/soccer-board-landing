@@ -244,7 +244,7 @@ export default function FormationDots() {
 
       {/* Formation name */}
       <div className="text-center mt-4">
-        <span className="text-white/40 text-sm uppercase tracking-widest">
+        <span className="text-white/60 text-sm uppercase tracking-widest">
           Formation
         </span>
         <p className="text-white font-bold text-2xl mt-1">{active}</p>

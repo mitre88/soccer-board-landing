@@ -86,17 +86,17 @@ export default function LanguageSupport() {
         <h2 className="text-4xl sm:text-5xl font-black text-white mt-3 mb-4 tracking-tight">
           Speaks Your Language
         </h2>
-        <p className="text-white/50 text-lg mb-16 max-w-xl mx-auto">
-          Soccer is universal. Soccer Board is available in 5 languages so
-          coaches everywhere can plan their winning tactics.
+        <p className="text-white/60 text-lg mb-16 max-w-xl mx-auto">
+          Soccer is universal. The app is available in 5 languages so
+          coaches everywhere can plan their tactics.
         </p>
 
         {/* Language cards */}
-        <div className="flex flex-wrap justify-center gap-4 mb-16">
+        <div className="flex flex-wrap justify-center gap-4 mb-12">
           {languages.map((lang) => (
             <div
               key={lang.code}
-              className="group bg-surface-card hover:bg-surface-elevated border border-white/5 hover:border-white/15 rounded-2xl p-5 flex flex-col items-center gap-3 transition-all duration-200 hover:-translate-y-1 cursor-pointer min-w-[100px]"
+              className="bg-surface-card border border-white/5 rounded-2xl p-5 flex flex-col items-center gap-3 min-w-[100px]"
             >
               {/* Flag */}
               <div className="w-12 h-8 rounded-md overflow-hidden shadow-md">
@@ -105,40 +105,14 @@ export default function LanguageSupport() {
               {/* Language code */}
               <span className="text-white font-black text-sm">{lang.code}</span>
               {/* Language name */}
-              <span className="text-white/40 text-xs">{lang.name}</span>
+              <span className="text-white/60 text-xs">{lang.name}</span>
             </div>
           ))}
         </div>
 
-        {/* Feature grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          {[
-            {
-              icon: "🌍",
-              title: "Instant Translation",
-              text: "Switch languages in settings. All UI, prompts, and Kicko's tips adapt instantly.",
-            },
-            {
-              icon: "🗣️",
-              title: "RTL Support",
-              text: "Full right-to-left layout support for Arabic. Everything mirrors correctly.",
-            },
-            {
-              icon: "📱",
-              title: "System Integration",
-              text: "Respects your iPhone's language setting. Just set it once and forget it.",
-            },
-          ].map((item) => (
-            <div
-              key={item.title}
-              className="bg-surface-card border border-white/5 rounded-2xl p-6 text-left"
-            >
-              <span className="text-3xl">{item.icon}</span>
-              <h3 className="text-white font-bold mt-3 mb-2">{item.title}</h3>
-              <p className="text-white/50 text-sm leading-relaxed">{item.text}</p>
-            </div>
-          ))}
-        </div>
+        <p className="text-white/60 text-sm leading-relaxed max-w-xl mx-auto">
+          The on-device AI needs a supported language. Without it the coach still works, with rule-based suggestions.
+        </p>
       </div>
     </section>
   );

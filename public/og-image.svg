@@ -23,5 +23,5 @@
 
   <!-- Badge -->
   <rect x="290" y="390" width="280" height="44" rx="22" fill="rgba(33,150,243,0.2)" stroke="rgba(33,150,243,0.5)" stroke-width="1"/>
-  <text x="430" y="418" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="rgba(100,181,246,1)">Apple Intelligence Inside</text>
+  <text x="430" y="418" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="rgba(100,181,246,1)">AI coach on your iPhone</text>
 </svg>
