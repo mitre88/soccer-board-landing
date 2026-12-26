@@ -53,7 +53,7 @@ export default function Hero() {
         <div className="flex-1 text-center lg:text-left">
           {/* Badge */}
           <div className="hero-rise inline-flex items-center gap-2 bg-pitch/20 border border-pitch/40 rounded-full px-4 py-1.5 mb-6">
-            <span className="w-2 h-2 rounded-full bg-pitch-bright animate-pulse" />
+            <span className="w-2 h-2 shrink-0 rounded-full bg-pitch-bright animate-pulse" />
             <span className="text-pitch-bright text-xs font-semibold uppercase tracking-widest">
               AI coach that runs on your iPhone
             </span>

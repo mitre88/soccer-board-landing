@@ -86,9 +86,11 @@ export default function Navbar() {
           {onBoard ? null : (
             <Link
               href="/board"
-              className="rounded-full bg-pitch px-3.5 py-2 text-sm font-semibold text-white transition-transform duration-200 active:scale-95"
+              aria-label="Free board"
+              className="whitespace-nowrap rounded-full bg-pitch px-3.5 py-2 text-sm font-semibold text-white transition-transform duration-200 active:scale-95"
             >
-              Free board
+              <span className="[@media(min-width:380px)]:hidden">Board</span>
+              <span className="hidden [@media(min-width:380px)]:inline">Free board</span>
             </Link>
           )}
           <button

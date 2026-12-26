@@ -604,6 +604,44 @@ button:focus-visible,
   }
 }
 
+/* Narrow phones: the same tools, a little closer together. */
+@media (max-width: 379px) {
+  .board-toolbar {
+    padding: 5px 4px;
+  }
+
+  .board-tool {
+    width: 36px;
+  }
+
+  .board-ink {
+    width: 28px;
+  }
+
+  .board-rule {
+    margin: 6px 1px;
+  }
+
+  .board-tool-label {
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 339px) {
+  .board-tool {
+    width: 32px;
+  }
+
+  .board-ink {
+    width: 25px;
+  }
+
+  .board-ink span {
+    width: 20px;
+    height: 20px;
+  }
+}
+
 @media not all and (max-width: 639px) and (orientation: portrait) {
   .board-portrait-only {
     display: none;
