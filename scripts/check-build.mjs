@@ -1,0 +1,42 @@
+// After `next build`: the pages must have been written, with the board, the app block and the store link in them.
+// Run with `npm run check:build`.
+import fs from "node:fs";
+import path from "node:path";
+import assert from "node:assert/strict";
+
+const root = path.resolve(import.meta.dirname, "..");
+const built = path.join(root, ".next/server/app");
+const page = (name) => {
+  const file = path.join(built, `${name}.html`);
+  assert.ok(fs.existsSync(file), `${name}.html was not built: run \`npm run build\` first`);
+  return fs.readFileSync(file, "utf8");
+};
+const appId = fs.readFileSync(path.join(root, "lib/appStore.ts"), "utf8").match(/export const appId = "(\d+)"/)[1];
+const store = `https://apps.apple.com/app/id${appId}`;
+
+const board = page("board");
+// The board is in the HTML before any script runs: one pitch for each way of holding the screen, 22 players and a ball on each.
+assert.equal(board.match(/class="board-svg board-(landscape|portrait)-only"/g)?.length, 2, "both pitches");
+assert.equal(board.match(/<g transform="translate\(/g)?.length, 46, "22 players and the ball, twice");
+for (const label of ["Move", "Draw", "Arrow", "Undo", "Clear", "Save as PNG", "Reset board"]) {
+  assert.ok(board.includes(label), `control: ${label}`);
+}
+for (const formation of ["4-4-2", "4-3-3", "3-5-2", "4-2-3-1", "5-3-2", "3-4-3"]) {
+  assert.equal(board.split(`>${formation}</button>`).length - 1, 2, `${formation} for both teams`);
+}
+assert.ok(board.includes('id="get-app-title"') && board.includes("/app/qr.svg") && board.includes("/app/badge-en.svg"), "the app block, with badge and QR");
+
+const home = page("index");
+assert.ok(home.includes('href="/board"'), "the home page leads to the board");
+assert.ok(home.includes("Open the free board"), "the call to action of the home page");
+
+for (const name of ["index", "board", "support", "privacy-policy", "terms-of-service"]) {
+  const html = page(name);
+  assert.ok(html.includes(`name="apple-itunes-app" content="app-id=${appId}"`), `${name}: the Safari banner of the app`);
+  for (const [address] of html.matchAll(/https:\/\/apps\.apple\.com[^"'\\<\s]*/g)) {
+    assert.ok(address.startsWith(store), `${name}: ${address} is not the listing`);
+  }
+}
+assert.ok([home, board, page("support")].every((html) => html.includes(`href="${store}`)), "the store link on the pages that offer the app");
+
+console.log("ok: board, home and store links in the build");
