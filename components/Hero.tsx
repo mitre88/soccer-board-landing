@@ -125,7 +125,7 @@ export default function Hero() {
 
         {/* Right: the free board, one tap away */}
         <div className="hero-rise flex-1 w-full max-w-xl" style={{ animationDelay: "0.4s" }}>
-          <Link href="/board" className="group relative block" aria-label="Open the free tactical board">
+          <Link href="/board" className="group relative block">
             {/* Glow behind pitch */}
             <div className="absolute inset-0 rounded-2xl bg-pitch/30 blur-3xl scale-90" />
 
@@ -161,7 +161,7 @@ export default function Hero() {
 
       {/* Scroll indicator */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2 animate-bounce-slow">
-        <span className="text-white/30 text-xs uppercase tracking-widest">Scroll</span>
+        <span className="text-white/60 text-xs uppercase tracking-widest">Scroll</span>
         <div className="w-px h-8 bg-gradient-to-b from-white/30 to-transparent" />
       </div>
     </section>

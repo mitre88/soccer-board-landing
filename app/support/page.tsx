@@ -46,7 +46,7 @@ export default function Support() {
   return (
     <div className="min-h-screen bg-surface">
       {/* Header */}
-      <div className="border-b border-white/5">
+      <header className="border-b border-white/5">
         <div className="max-w-4xl mx-auto px-6 py-6 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 text-white/60 hover:text-white transition-colors text-sm">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
@@ -55,9 +55,9 @@ export default function Support() {
             Back to Soccer Board
           </Link>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-4xl mx-auto px-6 py-16">
+      <main className="max-w-4xl mx-auto px-6 py-16">
         {/* Hero */}
         <div className="text-center mb-16">
           <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-electric/10 border border-electric/20 flex items-center justify-center">
@@ -82,8 +82,8 @@ export default function Support() {
                   <path d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
             </div>
-            <h3 className="text-white font-bold mb-1">Email Support</h3>
-            <p className="text-white/40 text-xs mb-3">Write to us about the app</p>
+            <h2 className="text-white font-bold mb-1">Email Support</h2>
+            <p className="text-white/60 text-xs mb-3">Write to us about the app</p>
             <span className="text-electric-light text-sm font-semibold">support@soccerboard.app</span>
           </a>
           <StoreLink
@@ -95,8 +95,8 @@ export default function Support() {
                   <path d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
             </div>
-            <h3 className="text-white font-bold mb-1">App Store</h3>
-            <p className="text-white/40 text-xs mb-3">Rate the app and leave feedback</p>
+            <h2 className="text-white font-bold mb-1">App Store</h2>
+            <p className="text-white/60 text-xs mb-3">Rate the app and leave feedback</p>
             <span className="text-electric-light text-sm font-semibold">Open the listing</span>
           </StoreLink>
         </div>
@@ -127,12 +127,12 @@ export default function Support() {
         {/* Bottom CTA */}
         <div className="mt-16 text-center bg-surface-card rounded-2xl border border-white/5 p-10">
           <p className="text-white/50 mb-2">Still need help?</p>
-          <h3 className="text-2xl font-black text-white mb-4">
+          <h2 className="text-2xl font-black text-white mb-4">
             Write to us
-          </h3>
+          </h2>
           <a
             href="mailto:support@soccerboard.app"
-            className="inline-flex items-center gap-2 bg-electric hover:bg-electric-bright text-white font-semibold px-6 py-3 rounded-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-electric/30"
+            className="inline-flex items-center gap-2 bg-electric-deep hover:bg-electric-deeper text-white font-semibold px-6 py-3 rounded-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-electric/30"
           >
             <svg viewBox="0 0 20 20" className="w-4 h-4" fill="currentColor">
               <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
@@ -141,7 +141,7 @@ export default function Support() {
             Email Support
           </a>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

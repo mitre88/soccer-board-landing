@@ -10,7 +10,7 @@ export default function PrivacyPolicy() {
   return (
     <div className="min-h-screen bg-surface">
       {/* Header */}
-      <div className="border-b border-white/5">
+      <header className="border-b border-white/5">
         <div className="max-w-4xl mx-auto px-6 py-6 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 text-white/60 hover:text-white transition-colors text-sm">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
@@ -18,11 +18,11 @@ export default function PrivacyPolicy() {
             </svg>
             Back to Soccer Board
           </Link>
-          <span className="text-white/30 text-xs">Last updated: December 25, 2026</span>
+          <span className="text-white/60 text-xs">Last updated: December 25, 2026</span>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-4xl mx-auto px-6 py-16">
+      <main className="max-w-4xl mx-auto px-6 py-16">
         <h1 className="text-4xl font-black text-white mb-2">Privacy Policy</h1>
         <p className="text-white/50 mb-12">Soccer Board — Nextechia</p>
 
@@ -127,7 +127,7 @@ Address: Nextechia, Mexico City, Mexico`,
             </div>
           ))}
         </div>
-      </div>
+      </main>
     </div>
   );
 }

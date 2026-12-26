@@ -33,9 +33,9 @@ export default function Footer() {
 
           {/* Product links */}
           <div>
-            <h4 className="text-white font-semibold text-sm mb-4 uppercase tracking-wider">
+            <h2 className="text-white font-semibold text-sm mb-4 uppercase tracking-wider">
               Product
-            </h4>
+            </h2>
             <ul className="space-y-3">
               {[
                 { label: "Free board", href: "/board" },
@@ -61,9 +61,9 @@ export default function Footer() {
 
           {/* Legal links */}
           <div>
-            <h4 className="text-white font-semibold text-sm mb-4 uppercase tracking-wider">
+            <h2 className="text-white font-semibold text-sm mb-4 uppercase tracking-wider">
               Legal & Support
-            </h4>
+            </h2>
             <ul className="space-y-3">
               {[
                 { label: "Privacy Policy", href: "/privacy-policy" },

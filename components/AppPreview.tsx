@@ -29,6 +29,7 @@ export default function AppPreview() {
         <ul
           className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 lg:grid lg:grid-cols-5 lg:gap-5 lg:overflow-visible lg:pb-0"
           aria-label="Screenshots of the app"
+          tabIndex={0}
         >
           {screens.map((screen) => (
             <li key={screen.file} className="w-[68vw] max-w-[280px] shrink-0 snap-center lg:w-auto lg:max-w-none">
