@@ -20,11 +20,21 @@ export interface Team {
   players: Point[];
 }
 
+/** Where everybody stands when a step of a play begins. */
+export interface Frame {
+  home: Point[];
+  away: Point[];
+  ball: Point;
+}
+
 export interface Board {
   home: Team;
   away: Team;
   ball: Point;
   strokes: Stroke[];
+  /** The play, step by step. `steps[step]` always matches the players and the ball above. */
+  steps: Frame[];
+  step: number;
 }
 
 /** `home-0` … `home-10`, `away-0` … `away-10`, or `ball`. */
@@ -32,6 +42,7 @@ export type TokenId = `${Side}-${number}` | "ball";
 
 export const MAX_STROKES = 80;
 export const MAX_POINTS = 240;
+export const MAX_STEPS = 12;
 export const CENTRE: Point = [0.5, 0.5];
 
 const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
@@ -46,11 +57,76 @@ function team(formation: FormationName, side: Side): Team {
 
 /** What a first visit shows: two different shapes facing each other and the ball on the centre spot. */
 export function defaultBoard(): Board {
-  return { home: team("4-3-3", "home"), away: team("4-4-2", "away"), ball: CENTRE, strokes: [] };
+  return still(team("4-3-3", "home"), team("4-4-2", "away"), CENTRE, []);
+}
+
+/** A board with a single step: players standing, no play yet. */
+export function still(home: Team, away: Team, ball: Point, strokes: Stroke[]): Board {
+  return { home, away, ball, strokes, steps: [{ home: home.players, away: away.players, ball }], step: 0 };
+}
+
+/** Changes who stands where in the step on screen, and keeps the play in agreement with it. */
+function place(board: Board, change: Partial<Frame>): Board {
+  const frame: Frame = { home: board.home.players, away: board.away.players, ball: board.ball, ...change };
+  return {
+    ...board,
+    home: { ...board.home, players: frame.home },
+    away: { ...board.away, players: frame.away },
+    ball: frame.ball,
+    steps: board.steps.map((step, i) => (i === board.step ? frame : step)),
+  };
 }
 
 export function setFormation(board: Board, side: Side, formation: FormationName): Board {
-  return { ...board, [side]: team(formation, side) };
+  const next = team(formation, side);
+  return place({ ...board, [side]: next }, { [side]: next.players });
+}
+
+// ---------------------------------------------------------------- the steps of a play
+
+export function goToStep(board: Board, step: number): Board {
+  const at = Math.min(Math.max(step, 0), board.steps.length - 1);
+  if (at === board.step) return board;
+  return place({ ...board, step: at }, board.steps[at]);
+}
+
+/** A new step after the one on screen. It starts as a copy: move the players and the ball to where they end up. */
+export function addStep(board: Board): Board {
+  if (board.steps.length >= MAX_STEPS) return board;
+  const steps = [...board.steps.slice(0, board.step + 1), board.steps[board.step], ...board.steps.slice(board.step + 1)];
+  return { ...board, steps, step: board.step + 1 };
+}
+
+export function removeStep(board: Board): Board {
+  if (board.steps.length < 2) return board;
+  const steps = board.steps.filter((_, i) => i !== board.step);
+  const step = Math.max(board.step - 1, 0);
+  return place({ ...board, steps, step }, steps[step]);
+}
+
+/** Reach of a player's feet: a ball let go this close, in metres, belongs to that player. */
+const FEET = 3.15;
+
+/** Who has the ball at a step: the nearest player within reach, or nobody. */
+export function holder(frame: Frame): TokenId | null {
+  if (inGoal(frame.ball)) return null;
+  let best: TokenId | null = null;
+  let nearest = FEET;
+  for (const side of ["home", "away"] as const) {
+    frame[side].forEach((point, i) => {
+      const distance = metres(point, frame.ball);
+      if (distance < nearest) {
+        nearest = distance;
+        best = `${side}-${i}`;
+      }
+    });
+  }
+  return best;
+}
+
+/** A ball let go on the goal line, between the posts, is a shot. */
+export function inGoal([x, y]: Point): boolean {
+  return Math.abs((x - 0.5) * 68) < 3.66 && Math.min(y, 1 - y) * 105 < 1.26;
 }
 
 export function parseToken(id: TokenId): { side: Side; index: number } | null {
@@ -67,10 +143,13 @@ export function tokenPoint(board: Board, id: TokenId): Point {
 export function moveToken(board: Board, id: TokenId, to: Point): Board {
   const point = clampPoint(to);
   const player = parseToken(id);
-  if (!player) return { ...board, ball: point };
-  const current = board[player.side];
-  const players = current.players.map((p, i) => (i === player.index ? point : p));
-  return { ...board, [player.side]: { ...current, players } };
+  if (!player) return place(board, { ball: point });
+  const from = board[player.side].players[player.index];
+  const players = board[player.side].players.map((p, i) => (i === player.index ? point : p));
+  // Whoever has the ball takes it along.
+  const carries = holder(board.steps[board.step]) === id;
+  const ball = carries ? clampPoint([board.ball[0] + point[0] - from[0], board.ball[1] + point[1] - from[1]]) : board.ball;
+  return place(board, { [player.side]: players, ball });
 }
 
 export function samePoint(a: Point, b: Point): boolean {

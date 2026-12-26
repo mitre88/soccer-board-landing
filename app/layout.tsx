@@ -22,6 +22,8 @@ export const metadata: Metadata = {
     "team management",
     "iOS soccer app",
     "free tactical board",
+    "3D tactical board",
+    "animated soccer plays",
   ],
   authors: [{ name: "Nextechia" }],
   creator: "Nextechia",
@@ -34,10 +36,10 @@ export const metadata: Metadata = {
     siteName: "Soccer Board",
     images: [
       {
-        url: "/og-image.svg",
+        url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Soccer Board — AI Tactical Whiteboard",
+        alt: "A cross about to be headed in on the 3D pitch of Soccer Board, at night",
       },
     ],
     locale: "en_US",
@@ -48,7 +50,7 @@ export const metadata: Metadata = {
     title: "Soccer Board — AI Tactical Whiteboard for Coaches",
     description:
       "A tactical board for soccer coaches with an AI coach that runs on your iPhone. Try the free board in your browser.",
-    images: ["/og-image.svg"],
+    images: ["/og-image.jpg"],
   },
   robots: {
     index: true,

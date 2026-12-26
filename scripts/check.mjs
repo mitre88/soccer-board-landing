@@ -11,6 +11,10 @@ const state = await load("state.ts");
 const { serialize, parse, STORAGE_KEY } = await load("storage.ts");
 const view = await load("view.ts");
 const scene = await load("scene.ts");
+const { SAMPLES, sampleBoard } = await import(path.join(root, "lib/play/samples.ts"));
+const { Timeline } = await import(path.join(root, "lib/play/timeline.ts"));
+const camera = await import(path.join(root, "lib/play/camera.ts"));
+const { PITCH } = await import(path.join(root, "lib/play/math.ts"));
 const { boardSvg, exportSize, exportName } = await load("svg.ts");
 
 // ---- formations: eleven players, where the name says, inside the pitch and in their own half
@@ -69,7 +73,7 @@ assert.equal(state.zone("away-9", [0.9, 0.9]), "defensive third, right");
 const reshaped = state.setFormation(moved, "home", "3-5-2");
 assert.equal(reshaped.home.formation, "3-5-2");
 assert.deepEqual(reshaped.home.players, lineup("3-5-2", "home").map((s) => s.point));
-assert.equal(reshaped.away, moved.away, "the other team stays where it was");
+assert.deepEqual(reshaped.away, moved.away, "the other team stays where it was");
 
 assert.equal(state.makeStroke("arrow", "chalk", [[0.5, 0.5]]), null, "a tap is not an arrow");
 assert.equal(state.makeStroke("arrow", "chalk", [[0.5, 0.5], [0.501, 0.501]]), null, "nor is a slip of the finger");
@@ -107,6 +111,54 @@ const outside = parse(JSON.stringify({ ...stored, ball: [7, -3] }));
 assert.deepEqual(outside.ball, [1, 0], "a stored point outside the pitch is brought back in");
 const dirty = parse(JSON.stringify({ ...stored, strokes: [...stored.strokes, { k: "zone", c: "chalk", p: [[0, 0], [1, 1]] }, { k: "arrow", c: "pink", p: [[0, 0], [1, 1]] }] }));
 assert.equal(dirty.strokes.length, 2, "a drawing that cannot be read is dropped and the rest is kept");
+
+// ---- steps: each one is a copy to move on from, and the others stay as they were
+assert.equal(first.steps.length, 1);
+const second = state.addStep(first);
+assert.equal(second.steps.length, 2);
+assert.equal(second.step, 1, "the new step is the one on screen");
+const advanced = state.moveToken(second, "home-9", [0.5, 0.8]);
+assert.deepEqual(state.goToStep(advanced, 0).home.players[9], first.home.players[9], "the first step keeps its place");
+assert.deepEqual(state.goToStep(state.goToStep(advanced, 0), 1).home.players[9], [0.5, 0.8]);
+assert.equal(state.removeStep(advanced).steps.length, 1);
+assert.equal(state.removeStep(first).steps.length, 1, "the last step cannot be removed");
+let long = first;
+for (let i = 0; i < state.MAX_STEPS + 3; i++) long = state.addStep(long);
+assert.equal(long.steps.length, state.MAX_STEPS);
+const carried = state.moveToken(state.moveToken(first, "ball", first.home.players[9]), "home-9", [0.4, 0.7]);
+assert.equal(state.holder(carried.steps[carried.step]), "home-9", "whoever has the ball takes it along");
+assert.deepEqual(parse(serialize(advanced)), advanced, "the steps survive being stored");
+const { steps: _steps, step: _step, ...before } = JSON.parse(serialize(first));
+assert.deepEqual(parse(JSON.stringify(before)), first, "a board stored before there were steps still opens");
+
+// ---- plays: every sample ends in a goal, without jumps on the way
+for (const sample of SAMPLES) {
+  const board = sampleBoard(sample);
+  assert.deepEqual(parse(serialize(board)), board, `${sample.id}: survives being stored`);
+  assert.ok(fs.existsSync(path.join(root, `public/3d/play-${sample.id}.webp`)), `${sample.id}: its picture`);
+  const play = new Timeline(board.steps);
+  assert.ok(play.goalTime !== null && play.goalTime < play.duration, `${sample.id}: ends in a goal`);
+  let last = play.at(0);
+  for (let t = 1 / 60; t <= play.duration; t += 1 / 60) {
+    const now = play.at(t);
+    assert.ok(now.ball.every(Number.isFinite), `${sample.id}: the ball is somewhere at ${t.toFixed(2)} s`);
+    const jump = Math.hypot(...now.ball.map((v, i) => v - last.ball[i])) * 60;
+    assert.ok(jump < 45, `${sample.id}: the ball jumps at ${t.toFixed(2)} s (${jump.toFixed(0)} m/s)`);
+    for (const player of now.players) assert.ok(player.speed < 10, `${sample.id}: nobody runs that fast`);
+    last = now;
+  }
+}
+
+// ---- cameras: the whole pitch is in the frame on every shape of screen
+for (const name of camera.CAMERAS) {
+  for (const aspect of [0.5, 0.75, 1.1, 1.5, 2.2]) {
+    const rig = camera.preset(name, aspect);
+    for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const spot = camera.project(rig, [(x * PITCH.width) / 2, 0, (z * PITCH.length) / 2], aspect);
+      assert.ok(spot.depth > 0 && Math.abs(spot.x) < 1 && Math.abs(spot.y) < 1, `${name} at ${aspect}: a corner is out of the frame`);
+    }
+  }
+}
 
 // ---- the two ways the pitch is turned
 for (const orientation of ["landscape", "portrait"]) {
@@ -194,4 +246,4 @@ for (const file of sources) {
 assert.ok(read("app/layout.tsx").includes("<Analytics />"), "analytics in the layout");
 assert.ok(/itunes:\s*\{\s*appId/.test(read("app/layout.tsx")), "the Safari banner of the app");
 
-console.log(`ok: ${FORMATIONS.length} formations, board, storage, export, store link and ${sources.length} source files`);
+console.log(`ok: ${FORMATIONS.length} formations, board, storage, ${SAMPLES.length} plays, export, store link and ${sources.length} source files`);

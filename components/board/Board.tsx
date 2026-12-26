@@ -9,13 +9,16 @@ import {
   FORMATIONS,
   INKS,
   PLAYERS,
+  addStep,
   addStroke,
   clampPoint,
   clearStrokes,
   defaultBoard,
+  goToStep,
   makeStroke,
   metres,
   moveToken,
+  removeStep,
   sameBoard,
   setFormation,
   tokenName,
@@ -27,8 +30,16 @@ import { STORAGE_KEY, parse, serialize } from "@/lib/board/storage";
 import { exportName } from "@/lib/board/svg";
 import { nudge, toField, viewSize } from "@/lib/board/view";
 import type { Orientation } from "@/lib/board/view";
+import type { CameraName } from "@/lib/play/camera";
+import { SAMPLES, sampleBoard } from "@/lib/play/samples";
+import type { Sample } from "@/lib/play/samples";
 import { Nodes } from "./Nodes";
-import { savePng } from "./savePng";
+import { PlayBar } from "./PlayBar";
+import { ViewBar } from "./ViewBar";
+import { Pitch3D } from "./Pitch3D";
+import type { Pitch3DHandle } from "./Pitch3D";
+import { savePng, saveBlob } from "./savePng";
+import { usePlayback } from "./usePlayback";
 import { AlertIcon, ArrowIcon, CheckIcon, DownloadIcon, DrawIcon, EraseIcon, MoveIcon, ResetIcon, UndoIcon } from "./icons";
 
 // ------------------------------------------------------------------ history
@@ -47,12 +58,15 @@ interface Model {
 type Action =
   | { type: "load"; board: BoardState }
   | { type: "commit"; board: BoardState; tag?: string; at: number }
+  | { type: "step"; step: number }
   | { type: "undo" };
 
 const HISTORY = 60;
 
 function reduce(model: Model, action: Action): Model {
   if (action.type === "load") return { board: action.board, past: [] };
+  // Looking at another step changes nothing worth undoing.
+  if (action.type === "step") return { ...model, board: goToStep(model.board, action.step) };
   const last = model.past[model.past.length - 1];
   if (action.type === "undo") return last ? { board: last.board, past: model.past.slice(0, -1) } : model;
   if (sameBoard(model.board, action.board)) return model;
@@ -68,6 +82,7 @@ function reduce(model: Model, action: Action): Model {
 
 // ------------------------------------------------------------------ small pieces
 
+const VIEW_KEY = "soccerboard.view.v1";
 const PORTRAIT_PHONE = "(max-width: 639px) and (orientation: portrait)";
 const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const TOKENS: { id: TokenId; kind: TokenKind; label: string; order: number }[] = [
@@ -161,6 +176,12 @@ export default function Board() {
   const [storage, setStorage] = useState<"on" | "off">("on");
   const [shot, setShot] = useState<"idle" | "busy" | "done" | "error">("idle");
   const [message, setMessage] = useState("");
+  const [solid, setSolid] = useState(false);
+  const [solidState, setSolidState] = useState<"loading" | "ready" | "failed">("loading");
+  const [camera, setCamera] = useState<CameraName>("broadcast");
+  const [night, setNight] = useState(false);
+  const playback = usePlayback(board.steps, !solid);
+  const pitch3d = useRef<Pitch3DHandle | null>(null);
 
   const svgRef = useRef<SVGSVGElement | null>(null);
   const pitchRef = useRef<HTMLDivElement | null>(null);
@@ -208,6 +229,18 @@ export default function Board() {
     if (kept && !sameBoard(kept, defaultBoard())) {
       dispatch({ type: "load", board: kept });
       startGlide();
+    }
+    // The cover of the site leads here with the play it was showing; a board of one's own comes first.
+    // The link of a sample play brings that play, and undo brings the board back.
+    const hash = window.location.hash.slice(1);
+    const asked = SAMPLES.find((s) => s.id === hash);
+    const invited = hash === "3d" || asked !== undefined;
+    if (asked) dispatch({ type: "commit", board: sampleBoard(asked), at: Date.now() });
+    else if (invited && (!kept || sameBoard(kept, defaultBoard()))) dispatch({ type: "load", board: sampleBoard(SAMPLES[0]) });
+    try {
+      setSolid(invited || window.localStorage.getItem(VIEW_KEY) === "3d");
+    } catch {
+      setSolid(invited);
     }
     saved.current = serialize(kept ?? defaultBoard());
     setReady(true);
@@ -295,10 +328,72 @@ export default function Board() {
     [orientation],
   );
 
+  // ---- the play and the 3D pitch
+
+  const showStep = (step: number) => {
+    playback.stop();
+    if (step === board.step) return;
+    dispatch({ type: "step", step });
+    startGlide();
+    setMessage(`Step ${step + 1} of ${board.steps.length}.`);
+  };
+
+  /** Any change to the board starts from the step on screen, not from the middle of the play. */
+  const halt = () => {
+    if (!playback.open) return false;
+    const step = playback.step;
+    playback.stop();
+    dispatch({ type: "step", step });
+    startGlide();
+    return true;
+  };
+
+  const newStep = () => {
+    playback.stop();
+    commit(addStep(board));
+    setTool("move");
+    setMessage(`Step ${board.step + 2} added. Move the players and the ball to where they end up.`);
+  };
+
+  const dropStep = () => {
+    playback.stop();
+    commit(removeStep(board));
+    startGlide();
+    setMessage("Step removed. Undo brings it back.");
+  };
+
+  const loadSample = (sample: Sample) => {
+    playback.stop();
+    const next = sampleBoard(sample);
+    commit(next);
+    startGlide();
+    playback.start(next.steps);
+    setMessage(`${sample.name} loaded. Undo brings your board back.`);
+  };
+
+  const show3d = (on: boolean) => {
+    setSolid(on);
+    if (on) {
+      setTool("move");
+      setSolidState("loading");
+    }
+    try {
+      window.localStorage.setItem(VIEW_KEY, on ? "3d" : "flat");
+    } catch {
+      // The choice lasts as long as the page.
+    }
+  };
+
+  const moved = (id: TokenId, to: Point) => {
+    const point = clampPoint(to);
+    commit(moveToken(board, id, point));
+    setMessage(`${tokenName(board, id)}: ${zone(id, point)}.`);
+  };
+
   // ---- dragging a token
 
   const grab = (event: ReactPointerEvent<SVGGElement>, id: TokenId) => {
-    if (tool !== "move" || event.button !== 0 || dragRef.current) return;
+    if (tool !== "move" || event.button !== 0 || dragRef.current || halt()) return;
     const at = fieldAt(event.clientX, event.clientY);
     if (!at) return;
     const from = tokenPoint(board, id);
@@ -340,6 +435,7 @@ export default function Board() {
     const direction = ARROWS[event.key];
     if (!direction || !orientation || event.altKey || event.metaKey || event.ctrlKey) return;
     event.preventDefault();
+    if (halt()) return;
     const point = clampPoint(nudge(tokenPoint(board, id), direction[0], direction[1], event.shiftKey ? 5 : 1, orientation));
     commit(moveToken(board, id, point), `key:${id}`);
     setMessage(`${tokenName(board, id)}: ${zone(id, point)}.`);
@@ -348,7 +444,7 @@ export default function Board() {
   // ---- drawing
 
   const startDraw = (event: ReactPointerEvent<SVGSVGElement>) => {
-    if (tool === "move" || event.button !== 0 || drawRef.current) return;
+    if (tool === "move" || event.button !== 0 || drawRef.current || halt()) return;
     const at = fieldAt(event.clientX, event.clientY);
     if (!at) return;
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -388,13 +484,22 @@ export default function Board() {
 
   // ---- the controls
 
+  const pickTool = (next: Tool) => {
+    playback.stop();
+    setTool(next);
+    // Lines are drawn on the flat board and show on the grass of the 3D one.
+    if (next !== "move" && solid) show3d(false);
+  };
+
   const pickFormation = (side: Side, formation: FormationName) => {
+    playback.stop();
     commit(setFormation(board, side, formation));
     startGlide();
     setMessage(`${side === "home" ? "Home" : "Away"} lined up in a ${formation}.`);
   };
 
   const undo = () => {
+    playback.stop();
     dispatch({ type: "undo" });
     setShot((state) => (state === "busy" ? state : "idle"));
     startGlide();
@@ -407,6 +512,7 @@ export default function Board() {
   };
 
   const reset = () => {
+    playback.stop();
     commit(defaultBoard());
     startGlide();
     setMessage("Board reset. Undo brings it back.");
@@ -416,7 +522,9 @@ export default function Board() {
     if (!orientation || shot === "busy") return;
     setShot("busy");
     try {
-      await savePng(board, orientation, scene.token);
+      const picture = solid ? await pitch3d.current?.picture() : null;
+      if (picture) saveBlob(picture, exportName(board));
+      else await savePng(board, orientation, scene.token);
       setShot("done");
       setMessage(`Image saved as ${exportName(board)}.`);
     } catch {
@@ -435,13 +543,13 @@ export default function Board() {
     <div className="board-shell">
       <div className="board-toolbar" role="group" aria-label="Board tools">
         <div className="board-tools">
-          <ToolButton label="Move" pressed={tool === "move"} onClick={() => setTool("move")}>
+          <ToolButton label="Move" pressed={tool === "move"} onClick={() => pickTool("move")}>
             <MoveIcon />
           </ToolButton>
-          <ToolButton label="Draw" pressed={tool === "free"} onClick={() => setTool("free")}>
+          <ToolButton label="Draw" pressed={tool === "free"} onClick={() => pickTool("free")}>
             <DrawIcon />
           </ToolButton>
-          <ToolButton label="Arrow" pressed={tool === "arrow"} onClick={() => setTool("arrow")}>
+          <ToolButton label="Arrow" pressed={tool === "arrow"} onClick={() => pickTool("arrow")}>
             <ArrowIcon />
           </ToolButton>
         </div>
@@ -456,7 +564,7 @@ export default function Board() {
               aria-pressed={ink === id}
               onClick={() => {
                 setInk(id);
-                if (tool === "move") setTool("free");
+                if (tool === "move") pickTool("free");
               }}
               className="board-ink"
             >
@@ -479,8 +587,29 @@ export default function Board() {
         <a href="#board-lineups" className="board-skip">
           Skip the pitch
         </a>
-        <div ref={pitchRef} className="board-pitch" aria-busy={!orientation}>
-          {orientation ? (
+        <ViewBar
+          solid={solid}
+          onView={show3d}
+          camera={camera}
+          onCamera={setCamera}
+          night={night}
+          onNight={setNight}
+          ready={solidState === "ready"}
+        />
+        <div ref={pitchRef} className="board-pitch" aria-busy={!orientation || (solid && solidState === "loading")}>
+          {solid ? (
+            <Pitch3D
+              ref={pitch3d}
+              board={board}
+              camera={camera}
+              night={night}
+              tick={playback.tick}
+              onMove={moved}
+              onState={setSolidState}
+              onFlat={() => show3d(false)}
+            />
+          ) : null}
+          {solid && solidState === "ready" ? null : orientation ? (
             <svg
               ref={svgRef}
               viewBox={`0 0 ${view.width} ${view.height}`}
@@ -502,7 +631,7 @@ export default function Board() {
               </g>
               {TOKENS.map(({ id, order }) => {
                 const held = drag !== null && drag.id === id;
-                const point = drag !== null && drag.id === id ? drag.point : tokenPoint(board, id);
+                const point = drag !== null && drag.id === id ? drag.point : playback.point(id) ?? tokenPoint(board, id);
                 const [x, y] = tokenAt(point, orientation);
                 return (
                   <g
@@ -511,6 +640,7 @@ export default function Board() {
                     className="board-token"
                     data-glide={glide && !held ? "" : undefined}
                     data-held={held ? "" : undefined}
+                    data-live={playback.open ? "" : undefined}
                     style={{ transform: `translate(${x}px, ${y}px)`, "--i": order } as CSSProperties}
                     tabIndex={0}
                     role="button"
@@ -558,6 +688,15 @@ export default function Board() {
             })
           )}
         </div>
+        <PlayBar
+          steps={board.steps.length}
+          step={board.step}
+          playback={playback}
+          onStep={showStep}
+          onAdd={newStep}
+          onRemove={dropStep}
+          onSample={loadSample}
+        />
         <p id={keysId} className="sr-only">
           Arrow keys move this token one metre. Hold Shift to move it five metres.
         </p>

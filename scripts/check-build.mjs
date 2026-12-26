@@ -22,7 +22,7 @@ const board = page("board");
 // The board is in the HTML before any script runs: one pitch for each way of holding the screen, 22 players and a ball on each.
 assert.equal(board.match(/class="board-svg board-(landscape|portrait)-only"/g)?.length, 2, "both pitches");
 assert.equal(board.match(/<g transform="translate\(/g)?.length, 46, "22 players and the ball, twice");
-for (const label of ["Move", "Draw", "Arrow", "Undo", "Clear", "Save as PNG", "Reset board"]) {
+for (const label of ["Move", "Draw", "Arrow", "Undo", "Clear", "Save as PNG", "Reset board", "Add step", "Sample plays", "3D"]) {
   assert.ok(board.includes(label), `control: ${label}`);
 }
 for (const formation of ["4-4-2", "4-3-3", "3-5-2", "4-2-3-1", "5-3-2", "3-4-3"]) {
@@ -32,6 +32,7 @@ assert.ok(board.includes('id="get-app-title"') && board.includes("/app/qr.svg") 
 
 const home = page("index");
 assert.ok(home.includes('href="/board"'), "the home page leads to the board");
+for (const id of ["3d", "wing-cross", "through-ball", "corner"]) assert.ok(home.includes(`href="/board#${id}"`), `a link to /board#${id}`);
 assert.ok(home.includes("Open the free board"), "the call to action of the home page");
 
 for (const name of ["index", "board", "support", "privacy-policy", "terms-of-service"]) {
