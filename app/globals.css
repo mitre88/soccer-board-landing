@@ -56,19 +56,6 @@ body {
   background: #2196F3;
 }
 
-/* Pitch on the home page: lines draw in, players arrive, then the runs appear */
-.pitch-line {
-  stroke-dasharray: 1000;
-  stroke-dashoffset: 1000;
-  animation: drawLine 2.2s cubic-bezier(0.65, 0, 0.35, 1) forwards;
-}
-
-@keyframes drawLine {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 .hero-rise {
   animation: heroRise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -81,60 +68,6 @@ body {
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-.hero-token {
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: heroTokenIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-}
-
-@keyframes heroTokenIn {
-  from {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.hero-runs {
-  opacity: 0;
-  animation: heroRunsIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) 2.3s forwards;
-}
-
-@keyframes heroRunsIn {
-  to {
-    opacity: 1;
-  }
-}
-
-/* Particle background */
-.particle {
-  position: absolute;
-  border-radius: 50%;
-  background: rgba(33, 150, 243, 0.3);
-  animation: particleFloat linear infinite;
-}
-
-@keyframes particleFloat {
-  0% {
-    transform: translateY(100vh) scale(0);
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  90% {
-    opacity: 0.3;
-  }
-  100% {
-    transform: translateY(-100px) scale(1);
-    opacity: 0;
   }
 }
 
@@ -219,7 +152,7 @@ button:focus-visible,
 
 .board-shell {
   /* Height taken by everything that shares the screen with the pitch. */
-  --board-chrome: 228px;
+  --board-chrome: 366px;
   --board-accent: #1976D2;
   --board-accent-pressed: #1565C0;
   --board-chosen: #2E7D32;
@@ -235,7 +168,9 @@ button:focus-visible,
 .board-stage {
   position: relative;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
   min-width: 0;
 }
 
@@ -293,6 +228,11 @@ button:focus-visible,
 
 .board-token[data-held] {
   cursor: grabbing;
+  transition: none;
+}
+
+/* During a play the clock moves the players, sixty times a second. */
+.board-token[data-live] {
   transition: none;
 }
 
@@ -465,6 +405,7 @@ button:focus-visible,
   justify-content: center;
   gap: 6px;
   height: 40px;
+  white-space: nowrap;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.06);
@@ -580,10 +521,385 @@ button:focus-visible,
   overflow-wrap: anywhere;
 }
 
+/* Above the pitch: the view, the camera and the time of day. Under it: the steps and the clock. */
+.board-views,
+.board-play {
+  width: 100%;
+  max-width: 100%;
+}
+
+.board-views {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.board-switch {
+  display: flex;
+  min-width: 0;
+  padding: 3px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.board-switch button,
+.board-sky,
+.board-step,
+.board-go,
+.board-zoom button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 160ms ease-out,
+    color 160ms ease-out,
+    transform 160ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.board-switch button {
+  min-width: 48px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 11px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.board-switch button:hover:not(:disabled) {
+  color: #fff;
+}
+
+.board-switch button[aria-pressed="true"] {
+  background: #fff;
+  color: #0A0A0A;
+}
+
+.board-switch button:disabled,
+.board-sky:disabled {
+  opacity: 0.45;
+}
+
+.board-cameras {
+  margin-left: auto;
+}
+
+.board-short {
+  display: none;
+}
+
+.board-sky {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.board-sky:hover:not(:disabled),
+.board-step:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.board-play {
+  display: grid;
+  gap: 8px;
+}
+
+.board-steps,
+.board-clock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.board-steps {
+  flex-wrap: wrap;
+}
+
+.board-steps-name {
+  margin-right: 4px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.board-steps ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+}
+
+.board-step,
+.board-samples select {
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.board-step {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 40px;
+  padding: 0 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.board-step:active:not(:disabled),
+.board-go:active {
+  transform: scale(0.96);
+}
+
+.board-step[aria-current="step"],
+.board-step[aria-pressed="true"] {
+  background: #fff;
+  color: #0A0A0A;
+}
+
+.board-step:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.board-samples {
+  margin-left: auto;
+}
+
+.board-samples select {
+  max-width: 100%;
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+.board-samples option {
+  background: #14142A;
+  color: #fff;
+}
+
+.board-go {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 104px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--board-accent);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.board-go:hover {
+  background: var(--board-accent-pressed);
+}
+
+.board-clock input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  accent-color: #64B5F6;
+  cursor: pointer;
+}
+
+.board-hint {
+  max-width: 78ch;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* The 3D pitch comes in over the flat one once it has something to show. */
+.board-solid {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.board-solid[data-ready] {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 320ms ease-out;
+}
+
+.board-zoom {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  gap: 4px;
+}
+
+.board-zoom button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(10, 10, 10, 0.62);
+  color: #fff;
+}
+
+.board-zoom button:hover {
+  background: rgba(10, 10, 10, 0.85);
+}
+
+.board-loading {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.8);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.board-veil {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(10, 10, 10, 0.78);
+  text-align: center;
+}
+
+.board-veil div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.board-veil .board-quiet {
+  padding: 0 16px;
+}
+
+/* ------------------------------------------------------------------ Cover */
+
+.cover {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: min(100svh, 980px);
+  overflow: hidden;
+  background: #071009;
+}
+
+.cover-pitch,
+.cover-pitch img,
+.cover-pitch > div {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cover-pitch {
+  z-index: -2;
+}
+
+.cover-pitch img {
+  object-fit: cover;
+}
+
+.cover-pitch > div {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 900ms ease-out;
+}
+
+.cover-pitch > div[data-ready] {
+  opacity: 1;
+}
+
+/* Shade where the words go: from the left on a desk, from below on a phone. */
+.cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, #0A0A0A 0%, rgba(8, 14, 10, 0.94) 34%, rgba(8, 14, 10, 0.55) 56%, rgba(8, 14, 10, 0) 76%);
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .cover {
+    align-items: center;
+  }
+
+  .cover::after {
+    background:
+      linear-gradient(to top, #0A0A0A 0%, rgba(10, 10, 10, 0) 22%),
+      linear-gradient(to right, rgba(6, 12, 8, 0.92) 0%, rgba(6, 12, 8, 0.78) 34%, rgba(6, 12, 8, 0) 62%);
+  }
+}
+
+.cover-pause {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: 20px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.6);
+  color: #fff;
+}
+
+.cover-pause:hover {
+  background: rgba(10, 10, 10, 0.9);
+}
+
 /* A phone held upright: the pitch stands up too. */
 @media (max-width: 639px) and (orientation: portrait) {
   .board-shell {
-    --board-chrome: 164px;
+    --board-chrome: 218px;
+  }
+
+  .board-long,
+  .board-steps-name {
+    display: none;
+  }
+
+  .board-short {
+    display: inline;
+  }
+
+  .board-switch button {
+    min-width: 44px;
+    height: 38px;
+    padding: 0 11px;
+  }
+
+  .board-slow {
+    padding: 0 9px;
+    font-size: 13px;
+  }
+
+  .board-go {
+    width: 92px;
   }
 
   /* The tools stay in reach under the menu bar while the pitch fills the rest of the screen. */
@@ -663,7 +979,7 @@ button:focus-visible,
 /* Desktop: tools, pitch and lineups in one row, like a coach's desk. */
 @media (min-width: 1024px) {
   .board-shell {
-    --board-chrome: 236px;
+    --board-chrome: 352px;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) 288px;
     align-items: start;
@@ -704,8 +1020,26 @@ button:focus-visible,
 
 /* A phone on its side: everything in one row and no scrolling to reach the pitch. */
 @media (orientation: landscape) and (max-height: 520px) {
+  .board-long {
+    display: none;
+  }
+
+  .board-short {
+    display: inline;
+  }
+
+  .board-chip {
+    gap: 4px;
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+
+  .cover::after {
+    background: linear-gradient(to right, rgba(6, 12, 8, 0.92) 0%, rgba(6, 12, 8, 0.72) 40%, rgba(6, 12, 8, 0) 72%);
+  }
+
   .board-shell {
-    --board-chrome: 20px;
+    --board-chrome: 74px;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) minmax(184px, 232px);
     align-items: start;
@@ -756,9 +1090,5 @@ button:focus-visible,
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
-  }
-
-  .particle {
-    display: none;
   }
 }

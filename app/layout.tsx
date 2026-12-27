@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { appId, appName, listing, storeLink } from "@/lib/appStore";
+import "@fontsource-variable/manrope";
 import "./globals.css";
+import "./academy.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://soccer-board-landing.vercel.app"),
@@ -22,6 +24,8 @@ export const metadata: Metadata = {
     "team management",
     "iOS soccer app",
     "free tactical board",
+    "3D tactical board",
+    "animated soccer plays",
   ],
   authors: [{ name: "Nextechia" }],
   creator: "Nextechia",
@@ -34,10 +38,10 @@ export const metadata: Metadata = {
     siteName: "Soccer Board",
     images: [
       {
-        url: "/og-image.svg",
+        url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Soccer Board — AI Tactical Whiteboard",
+        alt: "A cross about to be headed in on the 3D pitch of Soccer Board, at night",
       },
     ],
     locale: "en_US",
@@ -48,7 +52,7 @@ export const metadata: Metadata = {
     title: "Soccer Board — AI Tactical Whiteboard for Coaches",
     description:
       "A tactical board for soccer coaches with an AI coach that runs on your iPhone. Try the free board in your browser.",
-    images: ["/og-image.svg"],
+    images: ["/og-image.jpg"],
   },
   robots: {
     index: true,
@@ -88,7 +92,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="es" className="dark">
       <head>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <meta name="theme-color" content="#0A0A0A" />

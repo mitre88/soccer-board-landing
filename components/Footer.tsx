@@ -39,8 +39,9 @@ export default function Footer() {
             <ul className="space-y-3">
               {[
                 { label: "Free board", href: "/board" },
-                { label: "Features", href: "/#features" },
-                { label: "Formations", href: "/#formations" },
+                { label: "Español", href: "/" },
+  { label: "Features", href: "/en#features" },
+                { label: "Formations", href: "/en#formations" },
               ].map((link) => (
                 <li key={link.label}>
                   <Link

@@ -2,8 +2,8 @@
 
 import { PLAYERS, isFormation } from "./formations.ts";
 import type { Point } from "./formations.ts";
-import { INKS, MAX_POINTS, MAX_STROKES, clampPoint } from "./state.ts";
-import type { Board, Ink, Stroke, Team } from "./state.ts";
+import { INKS, MAX_POINTS, MAX_STEPS, MAX_STROKES, clampPoint, goToStep, still } from "./state.ts";
+import type { Board, Frame, Ink, Stroke, Team } from "./state.ts";
 
 export const STORAGE_KEY = "soccerboard.board.v1";
 const VERSION = 1;
@@ -16,6 +16,8 @@ export function serialize(board: Board): string {
     away: team(board.away),
     ball: board.ball,
     strokes: board.strokes.map((s) => ({ k: s.kind, c: s.ink, p: s.points })),
+    // Only a board with a play writes its steps, so boards stored before plays existed read the same.
+    ...(board.steps.length > 1 ? { steps: board.steps.map((f) => [f.home, f.away, f.ball]), step: board.step } : null),
   });
 }
 
@@ -29,9 +31,21 @@ function point(value: unknown): Point | null {
 function team(value: unknown): Team | null {
   if (!value || typeof value !== "object") return null;
   const { f, p } = value as { f?: unknown; p?: unknown };
-  if (!isFormation(f) || !Array.isArray(p) || p.length !== PLAYERS) return null;
-  const players = p.map(point);
-  return players.every((q): q is Point => q !== null) ? { formation: f, players } : null;
+  if (!isFormation(f)) return null;
+  const players = eleven(p);
+  return players ? { formation: f, players } : null;
+}
+
+function eleven(value: unknown): Point[] | null {
+  if (!Array.isArray(value) || value.length !== PLAYERS) return null;
+  const players = value.map(point);
+  return players.every((q): q is Point => q !== null) ? players : null;
+}
+
+function frame(value: unknown): Frame | null {
+  if (!Array.isArray(value) || value.length !== 3) return null;
+  const home = eleven(value[0]), away = eleven(value[1]), ball = point(value[2]);
+  return home && away && ball ? { home, away, ball } : null;
 }
 
 function stroke(value: unknown): Stroke | null {
@@ -55,7 +69,7 @@ export function parse(text: string | null | undefined): Board | null {
     return null;
   }
   if (!data || typeof data !== "object") return null;
-  const raw = data as { v?: unknown; home?: unknown; away?: unknown; ball?: unknown; strokes?: unknown };
+  const raw = data as { v?: unknown; home?: unknown; away?: unknown; ball?: unknown; strokes?: unknown; steps?: unknown; step?: unknown };
   if (raw.v !== VERSION) return null;
   const home = team(raw.home);
   const away = team(raw.away);
@@ -63,5 +77,11 @@ export function parse(text: string | null | undefined): Board | null {
   if (!home || !away || !ball || !Array.isArray(raw.strokes)) return null;
   // A drawing that cannot be read is dropped; the lineups are worth keeping without it.
   const strokes = raw.strokes.map(stroke).filter((s): s is Stroke => s !== null).slice(-MAX_STROKES);
-  return { home, away, ball, strokes };
+  const board = still(home, away, ball, strokes);
+  // A play that cannot be read is dropped too, and the step on screen stays.
+  if (!Array.isArray(raw.steps) || raw.steps.length < 2 || raw.steps.length > MAX_STEPS) return board;
+  const steps = raw.steps.map(frame);
+  const step = raw.step;
+  if (!steps.every((f): f is Frame => f !== null) || typeof step !== "number" || !Number.isInteger(step) || !steps[step]) return board;
+  return goToStep({ ...board, steps, step: -1 }, step);
 }

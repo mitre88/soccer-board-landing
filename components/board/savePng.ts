@@ -20,10 +20,14 @@ export async function savePng(board: Board, orientation: Orientation, token: num
   context.drawImage(image, 0, 0, width, height);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("no image");
+  saveBlob(blob, exportName(board));
+}
+
+export function saveBlob(blob: Blob, name: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = exportName(board);
+  link.download = name;
   document.body.appendChild(link);
   link.click();
   link.remove();

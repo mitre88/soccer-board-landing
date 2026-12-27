@@ -22,7 +22,7 @@ export default function PrivacyPolicy() {
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-6 py-16">
+      <main lang="en" className="max-w-4xl mx-auto px-6 py-16">
         <h1 className="text-4xl font-black text-white mb-2">Privacy Policy</h1>
         <p className="text-white/50 mb-12">Soccer Board — Nextechia</p>
 
