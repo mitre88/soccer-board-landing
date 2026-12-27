@@ -185,7 +185,7 @@ export class Stadium {
   private readonly camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.5, 1200);
   private readonly sun = new DirectionalLight();
   private readonly sky = new HemisphereLight("#CFE4FF", "#3A5A38");
-  private readonly fills = [[50, 70], [-50, 70], [-50, -70]].map(([x, z]) => {
+  private readonly fills = [[50, -70], [-50, 70], [-50, -70]].map(([x, z]) => {
     const light = new DirectionalLight("#EEF4FF", 0);
     light.position.set(x, 45, z);
     return light;
@@ -239,7 +239,11 @@ export class Stadium {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
+    // Cap fill rate on small canvases, including portrait phones with high DPR.
+    const compact = host.clientWidth <= 640;
+    if (compact) this.ratio = Math.min(this.ratio, 1.5);
+    const shadowSize = compact ? 1024 : 2048;
+    this.sun.shadow.mapSize.set(shadowSize, shadowSize);
     this.sun.shadow.bias = -0.0004;
     this.sun.shadow.normalBias = 0.03;
     scene.add(this.sun, this.sun.target, this.sky, ...this.fills, this.drawings, this.glows);
@@ -451,7 +455,7 @@ export class Stadium {
     this.last = now;
     // A device that cannot keep up gets fewer pixels, not fewer frames.
     this.slow = seconds > 0.03 ? this.slow + 1 : Math.max(this.slow - 0.5, 0);
-    if (this.slow > 45 && this.ratio > 0.8) {
+    if (this.slow > 18 && this.ratio > 0.8) {
       this.ratio = Math.max(this.ratio * 0.8, 0.75);
       this.slow = 0;
       this.resize();
@@ -510,7 +514,7 @@ export class Stadium {
 
   private placePlayers(): void {
     const grow = figureScale(this.rig.distance);
-    const label = clamp(this.rig.distance * 0.0205, 0.42, 3.2);
+    const label = clamp(this.rig.distance * (this.host.clientWidth <= 640 ? 0.026 : 0.0205), 0.42, 3.65);
     this.players.forEach((player, k) => {
       const body = pose(player.speed, player.stride, this.clock + k * 0.7, player.action, isKeeper(k));
       root.compose(place.set(player.at[0], 0, player.at[1]), facing.setFromAxisAngle(UP, player.facing), scale.setScalar(grow));

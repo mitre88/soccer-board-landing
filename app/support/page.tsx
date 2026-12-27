@@ -57,7 +57,7 @@ export default function Support() {
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-6 py-16">
+      <main lang="en" className="max-w-4xl mx-auto px-6 py-16">
         {/* Hero */}
         <div className="text-center mb-16">
           <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-electric/10 border border-electric/20 flex items-center justify-center">

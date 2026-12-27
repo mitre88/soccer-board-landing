@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function BoardPage() {
   return (
-    <main className="relative overflow-x-clip">
+    <main lang="en" className="relative overflow-x-clip">
       <Navbar />
       <section className="relative bg-surface">
         <div className="pointer-events-none absolute inset-0 bg-hero-gradient" />

@@ -247,3 +247,34 @@ assert.ok(read("app/layout.tsx").includes("<Analytics />"), "analytics in the la
 assert.ok(/itunes:\s*\{\s*appId/.test(read("app/layout.tsx")), "the Safari banner of the app");
 
 console.log(`ok: ${FORMATIONS.length} formations, board, storage, ${SAMPLES.length} plays, export, store link and ${sources.length} source files`);
+
+const { clubs, lessons, styles } = await import(path.join(root, "lib/academy.ts"));
+const { resolveLesson, exercises, passingDrill } = await import(path.join(root, "lib/play/training.ts"));
+assert.equal(new Set(clubs.map(c => c.slug)).size, 6);
+assert.deepEqual(exercises.map(e=>e.id).sort(), clubs.map(c=>c.slug).sort());
+for (const club of clubs) {
+  assert.match(club.source,/^https:\/\/www\.(uefa\.com|fifatrainingcentre\.com)\//);
+  const study = resolveLesson(club.slug);
+  assert.deepEqual(parse(serialize(study)), study);
+  const sequence = new Timeline(study.steps);
+  assert.ok(sequence.duration>0 && sequence.duration<90);
+  for(let i=0;i<=50;i++){
+    const frame=sequence.at(sequence.duration*i/50);
+    assert.equal(frame.players.length,22);
+    assert.ok(frame.ball.every(Number.isFinite));
+    assert.ok(frame.players.every(p=>p.at.every(Number.isFinite)));
+  }
+}
+for(const f of FORMATIONS){
+  assert.ok(lessons[f]);
+  const form=resolveLesson(f);
+  const drill=passingDrill(form);
+  assert.equal(form.home.formation,f);
+  assert.equal(form.steps.length,1);
+  assert.equal(drill.steps.length,4);
+  assert.deepEqual(drill.home.players, form.home.players);
+  assert.deepEqual(parse(serialize(drill)),drill);
+}
+for(const style of styles)assert.ok(resolveLesson(style.at(-1)));
+assert.equal(resolveLesson("unknown"),undefined);
+console.log("ok: 6 club exercises, 6 personalized drills, 5 coaching sessions");

@@ -33,6 +33,8 @@ import type { Orientation } from "@/lib/board/view";
 import type { CameraName } from "@/lib/play/camera";
 import { SAMPLES, sampleBoard } from "@/lib/play/samples";
 import type { Sample } from "@/lib/play/samples";
+import { passingDrill, resolveLesson, playNames, exercises } from "@/lib/play/training";
+import { RosterEditor, useRoster } from "./Roster";
 import { Nodes } from "./Nodes";
 import { PlayBar } from "./PlayBar";
 import { ViewBar } from "./ViewBar";
@@ -87,7 +89,12 @@ const PORTRAIT_PHONE = "(max-width: 639px) and (orientation: portrait)";
 const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const TOKENS: { id: TokenId; kind: TokenKind; label: string; order: number }[] = [
   ...(["home", "away"] as Side[]).flatMap((side) =>
-    Array.from({ length: PLAYERS }, (_, i) => ({ id: `${side}-${i}` as TokenId, kind: tokenKind(side, i), label: String(i + 1), order: i })),
+    Array.from({ length: PLAYERS }, (_, i) => ({
+      id: `${side}-${i}` as TokenId,
+      kind: tokenKind(side, i),
+      label: String(i + 1),
+      order: i,
+    })),
   ),
   { id: "ball", kind: "ball", label: "", order: 0 },
 ];
@@ -124,22 +131,29 @@ function ToolButton({
 }
 
 function Lineup({
+  es,
+  squad,
   side,
   hint,
   current,
   onPick,
 }: {
+  es: boolean;
+  squad?: string;
   side: Side;
   hint: string;
   current: FormationName;
   onPick: (formation: FormationName) => void;
 }) {
-  const name = side === "home" ? "Home" : "Away";
+  const name = side === "home" ? (es ? "Local" : "Home") : es ? "Visitante" : "Away";
   return (
     <fieldset className="min-w-0">
       <legend className="mb-2.5 flex w-full items-center gap-2 text-sm font-semibold text-white">
-        <span aria-hidden="true" className={`h-3 w-3 rounded-full ring-2 ring-white ${side === "home" ? "bg-kit-home" : "bg-kit-away"}`} />
-        {name}
+        <span
+          aria-hidden="true"
+          className={`h-3 w-3 rounded-full ring-2 ring-white ${side === "home" ? "bg-kit-home" : "bg-kit-away"}`}
+        />
+        <span className="truncate">{squad || name}</span>
         <span className="font-normal text-white/60">{hint}</span>
       </legend>
       <div className="grid grid-cols-3 gap-1.5">
@@ -162,7 +176,10 @@ function Lineup({
 
 // ------------------------------------------------------------------ the board
 
-export default function Board() {
+export default function Board({ es = false }: { es?: boolean }) {
+  const roster = useRoster();
+  const storageKey = useRef(STORAGE_KEY);
+  const [lesson, setLesson] = useState("");
   const [model, dispatch] = useReducer(reduce, undefined, () => ({ board: defaultBoard(), past: [] }));
   const { board } = model;
   const [orientation, setOrientation] = useState<Orientation | null>(null);
@@ -180,7 +197,7 @@ export default function Board() {
   const [solidState, setSolidState] = useState<"loading" | "ready" | "failed">("loading");
   const [camera, setCamera] = useState<CameraName>("broadcast");
   const [night, setNight] = useState(false);
-  const playback = usePlayback(board.steps, !solid);
+  const playback = usePlayback(board.steps, !solid || solidState === "failed");
   const pitch3d = useRef<Pitch3DHandle | null>(null);
 
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -220,9 +237,21 @@ export default function Board() {
 
   // The board of the last visit, if this browser kept one.
   useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    const handleLessonChange = () => {
+      const next = window.location.hash.slice(1);
+      if (next !== hash && (resolveLesson(next) || next === "3d" || (!next && hash))) window.location.reload();
+    };
+    window.addEventListener("hashchange", handleLessonChange);
+    const training = resolveLesson(hash);
+    // A training link uses its own workspace. It cannot overwrite a coach's original board.
+    if (training) {
+      storageKey.current = STORAGE_KEY + "." + hash;
+      setLesson(hash);
+    }
     let kept: BoardState | null = null;
     try {
-      kept = parse(window.localStorage.getItem(STORAGE_KEY));
+      kept = parse(window.localStorage.getItem(storageKey.current));
     } catch {
       setStorage("off");
     }
@@ -230,21 +259,20 @@ export default function Board() {
       dispatch({ type: "load", board: kept });
       startGlide();
     }
-    // The cover of the site leads here with the play it was showing; a board of one's own comes first.
-    // The link of a sample play brings that play, and undo brings the board back.
-    const hash = window.location.hash.slice(1);
-    const asked = SAMPLES.find((s) => s.id === hash);
-    const invited = hash === "3d" || asked !== undefined;
-    if (asked) dispatch({ type: "commit", board: sampleBoard(asked), at: Date.now() });
-    else if (invited && (!kept || sameBoard(kept, defaultBoard()))) dispatch({ type: "load", board: sampleBoard(SAMPLES[0]) });
+    const invited = hash === "3d" || (training?.steps.length ?? 0) > 1;
+    if (training && !kept) dispatch({ type: "load", board: training });
+    else if (hash === "3d" && !kept) dispatch({ type: "load", board: sampleBoard(SAMPLES[0]) });
     try {
-      setSolid(invited || window.localStorage.getItem(VIEW_KEY) === "3d");
+      setSolid(invited || (!training && window.localStorage.getItem(VIEW_KEY) === "3d"));
     } catch {
       setSolid(invited);
     }
     saved.current = serialize(kept ?? defaultBoard());
     setReady(true);
-    return () => window.clearTimeout(glideTimer.current);
+    return () => {
+      window.clearTimeout(glideTimer.current);
+      window.removeEventListener("hashchange", handleLessonChange);
+    };
   }, [startGlide]);
 
   // Every change is written a moment later; nothing is written before the stored board has been read.
@@ -254,7 +282,7 @@ export default function Board() {
     if (text === saved.current) return;
     const write = () => {
       try {
-        window.localStorage.setItem(STORAGE_KEY, text);
+        window.localStorage.setItem(storageKey.current, text);
         saved.current = text;
       } catch {
         setStorage("off");
@@ -271,7 +299,7 @@ export default function Board() {
       const text = serialize(boardRef.current);
       if (text === saved.current) return;
       try {
-        window.localStorage.setItem(STORAGE_KEY, text);
+        window.localStorage.setItem(storageKey.current, text);
         saved.current = text;
       } catch {
         // The note about storage is already on screen.
@@ -309,11 +337,14 @@ export default function Board() {
       svg.removeEventListener("touchstart", hold);
       svg.removeEventListener("touchmove", hold);
     };
-  }, [orientation]);
+  }, [orientation, solid, solidState]);
 
   const scene = useMemo(() => look(orientation ?? "landscape", scale), [orientation, scale]);
   const art = useMemo(
-    () => Object.fromEntries(TOKENS.map((t) => [t.id, { nodes: tokenNodes(t.kind, t.label, scene), ring: ringNodes(t.kind, scene) }])),
+    () =>
+      Object.fromEntries(
+        TOKENS.map((t) => [t.id, { nodes: tokenNodes(t.kind, t.label, scene), ring: ringNodes(t.kind, scene) }]),
+      ),
     [scene],
   );
   const strokes = useMemo(() => board.strokes.map((stroke) => strokeNodes(stroke, scene)), [board.strokes, scene]);
@@ -335,7 +366,7 @@ export default function Board() {
     if (step === board.step) return;
     dispatch({ type: "step", step });
     startGlide();
-    setMessage(`Step ${step + 1} of ${board.steps.length}.`);
+    setMessage(es ? `Paso ${step + 1} de ${board.steps.length}` : `Step ${step + 1} of ${board.steps.length}.`);
   };
 
   /** Any change to the board starts from the step on screen, not from the middle of the play. */
@@ -352,14 +383,18 @@ export default function Board() {
     playback.stop();
     commit(addStep(board));
     setTool("move");
-    setMessage(`Step ${board.step + 2} added. Move the players and the ball to where they end up.`);
+    setMessage(
+      es
+        ? `Paso ${board.step + 2} añadido. Mueve los jugadores y el balón.`
+        : `Step ${board.step + 2} added. Move the players and the ball to where they end up.`,
+    );
   };
 
   const dropStep = () => {
     playback.stop();
     commit(removeStep(board));
     startGlide();
-    setMessage("Step removed. Undo brings it back.");
+    setMessage(es ? "Paso eliminado. Usa Deshacer para recuperarlo." : "Step removed. Undo brings it back.");
   };
 
   const loadSample = (sample: Sample) => {
@@ -368,7 +403,11 @@ export default function Board() {
     commit(next);
     startGlide();
     playback.start(next.steps);
-    setMessage(`${sample.name} loaded. Undo brings your board back.`);
+    setMessage(
+      es
+        ? `${playNames[sample.id] ?? sample.name}. Deshacer recupera tu pizarra.`
+        : `${sample.name} loaded. Undo brings your board back.`,
+    );
   };
 
   const show3d = (on: boolean) => {
@@ -384,10 +423,14 @@ export default function Board() {
     }
   };
 
+  const announce = (id: TokenId, point: Point) =>
+    es
+      ? `${id === "ball" ? "Balón" : (id.startsWith("home") ? "Local " : "Visitante ") + (Number(id.split("-")[1]) + 1)}, ${Math.round(point[1] * 105)} metros de la portería local, ${Math.round(point[0] * 68)} metros de la banda derecha local.`
+      : `${tokenName(board, id)}: ${zone(id, point)}.`;
   const moved = (id: TokenId, to: Point) => {
     const point = clampPoint(to);
     commit(moveToken(board, id, point));
-    setMessage(`${tokenName(board, id)}: ${zone(id, point)}.`);
+    setMessage(announce(id, point));
   };
 
   // ---- dragging a token
@@ -422,7 +465,7 @@ export default function Board() {
     setDrag(null);
     if (!point) return;
     commit(moveToken(board, held.id, point));
-    setMessage(`${tokenName(board, held.id)}: ${zone(held.id, point)}.`);
+    setMessage(announce(held.id, point));
   };
 
   const letGo = (event: ReactPointerEvent<SVGGElement>) => {
@@ -438,7 +481,7 @@ export default function Board() {
     if (halt()) return;
     const point = clampPoint(nudge(tokenPoint(board, id), direction[0], direction[1], event.shiftKey ? 5 : 1, orientation));
     commit(moveToken(board, id, point), `key:${id}`);
-    setMessage(`${tokenName(board, id)}: ${zone(id, point)}.`);
+    setMessage(announce(id, point));
   };
 
   // ---- drawing
@@ -479,7 +522,9 @@ export default function Board() {
     const stroke = keep && tool !== "move" ? makeStroke(tool as StrokeKind, ink, line.points) : null;
     if (!stroke) return;
     commit(addStroke(board, stroke));
-    setMessage(tool === "arrow" ? "Arrow drawn." : "Line drawn.");
+    setMessage(
+      es ? (tool === "arrow" ? "Flecha dibujada." : "Línea dibujada.") : tool === "arrow" ? "Arrow drawn." : "Line drawn.",
+    );
   };
 
   // ---- the controls
@@ -495,7 +540,11 @@ export default function Board() {
     playback.stop();
     commit(setFormation(board, side, formation));
     startGlide();
-    setMessage(`${side === "home" ? "Home" : "Away"} lined up in a ${formation}.`);
+    setMessage(
+      es
+        ? `${side === "home" ? "Local" : "Visitante"} en ${formation}`
+        : `${side === "home" ? "Home" : "Away"} lined up in a ${formation}.`,
+    );
   };
 
   const undo = () => {
@@ -503,19 +552,19 @@ export default function Board() {
     dispatch({ type: "undo" });
     setShot((state) => (state === "busy" ? state : "idle"));
     startGlide();
-    setMessage("Last change undone.");
+    setMessage(es ? "Se deshizo el último cambio." : "Last change undone.");
   };
 
   const clear = () => {
     commit(clearStrokes(board));
-    setMessage("Drawings cleared. Undo brings them back.");
+    setMessage(es ? "Dibujos borrados. Usa Deshacer para recuperarlos." : "Drawings cleared. Undo brings them back.");
   };
 
   const reset = () => {
     playback.stop();
     commit(defaultBoard());
     startGlide();
-    setMessage("Board reset. Undo brings it back.");
+    setMessage(es ? "Pizarra restablecida. Usa Deshacer para recuperarla." : "Board reset. Undo brings it back.");
   };
 
   const save = async () => {
@@ -526,41 +575,48 @@ export default function Board() {
       if (picture) saveBlob(picture, exportName(board));
       else await savePng(board, orientation, scene.token);
       setShot("done");
-      setMessage(`Image saved as ${exportName(board)}.`);
+      setMessage(es ? `Imagen guardada como ${exportName(board)}` : `Image saved as ${exportName(board)}.`);
     } catch {
       setShot("error");
-      setMessage("The image could not be made.");
+      setMessage(es ? "No se pudo crear la imagen." : "The image could not be made.");
     }
   };
 
-  const draftStroke = draft && draft.length > 1 && tool !== "move" ? strokeNodes({ kind: tool, ink, points: draft }, scene) : null;
+  const draftStroke =
+    draft && draft.length > 1 && tool !== "move" ? strokeNodes({ kind: tool, ink, points: draft }, scene) : null;
   const hit = Math.max(scene.token / 2, 22 / scale);
   const untouched = sameBoard(board, defaultBoard());
-  const facing = orientation === "portrait" ? ["top", "bottom"] : ["left", "right"];
+  const facing = es
+    ? orientation === "portrait"
+      ? ["arriba", "abajo"]
+      : ["izquierda", "derecha"]
+    : orientation === "portrait"
+      ? ["top", "bottom"]
+      : ["left", "right"];
   const view = viewSize(orientation ?? "landscape");
 
   return (
     <div className="board-shell">
-      <div className="board-toolbar" role="group" aria-label="Board tools">
+      <div className="board-toolbar" role="group" aria-label={es ? "Herramientas" : "Board tools"}>
         <div className="board-tools">
-          <ToolButton label="Move" pressed={tool === "move"} onClick={() => pickTool("move")}>
+          <ToolButton label={es ? "Mover" : "Move"} pressed={tool === "move"} onClick={() => pickTool("move")}>
             <MoveIcon />
           </ToolButton>
-          <ToolButton label="Draw" pressed={tool === "free"} onClick={() => pickTool("free")}>
+          <ToolButton label={es ? "Dibujar" : "Draw"} pressed={tool === "free"} onClick={() => pickTool("free")}>
             <DrawIcon />
           </ToolButton>
-          <ToolButton label="Arrow" pressed={tool === "arrow"} onClick={() => pickTool("arrow")}>
+          <ToolButton label={es ? "Flecha" : "Arrow"} pressed={tool === "arrow"} onClick={() => pickTool("arrow")}>
             <ArrowIcon />
           </ToolButton>
         </div>
         <span className="board-rule" aria-hidden="true" />
-        <div className="board-tools" role="group" aria-label="Line colour">
+        <div className="board-tools" role="group" aria-label={es ? "Color del trazo" : "Line colour"}>
           {INKS.map((id) => (
             <button
               key={id}
               type="button"
               title={INK[id].name}
-              aria-label={`${INK[id].name} line`}
+              aria-label={es ? { chalk: "Blanco", sun: "Amarillo", sky: "Azul" }[id] : `${INK[id].name} line`}
               aria-pressed={ink === id}
               onClick={() => {
                 setInk(id);
@@ -574,10 +630,10 @@ export default function Board() {
         </div>
         <span className="board-rule" aria-hidden="true" />
         <div className="board-tools">
-          <ToolButton label="Undo" disabled={model.past.length === 0} onClick={undo}>
+          <ToolButton label={es ? "Deshacer" : "Undo"} disabled={model.past.length === 0} onClick={undo}>
             <UndoIcon />
           </ToolButton>
-          <ToolButton label="Clear" disabled={board.strokes.length === 0} onClick={clear}>
+          <ToolButton label={es ? "Borrar" : "Clear"} disabled={board.strokes.length === 0} onClick={clear}>
             <EraseIcon />
           </ToolButton>
         </div>
@@ -585,9 +641,10 @@ export default function Board() {
 
       <div className="board-stage">
         <a href="#board-lineups" className="board-skip">
-          Skip the pitch
+          {es ? "Ir a las alineaciones" : "Skip the pitch"}
         </a>
         <ViewBar
+          es={es}
           solid={solid}
           onView={show3d}
           camera={camera}
@@ -599,6 +656,7 @@ export default function Board() {
         <div ref={pitchRef} className="board-pitch" aria-busy={!orientation || (solid && solidState === "loading")}>
           {solid ? (
             <Pitch3D
+              es={es}
               ref={pitch3d}
               board={board}
               camera={camera}
@@ -616,7 +674,11 @@ export default function Board() {
               className="board-svg"
               data-tool={tool}
               role="group"
-              aria-label={`Tactical board. Home, in blue, defends the ${facing[0]} goal. Away, in red, defends the ${facing[1]} goal.`}
+              aria-label={
+                es
+                  ? `Pizarra. Local azul, ${facing[0]}. Visitante rojo, ${facing[1]}.`
+                  : `Tactical board. Home, in blue, defends the ${facing[0]} goal. Away, in red, defends the ${facing[1]} goal.`
+              }
               onPointerDown={startDraw}
               onPointerMove={draw}
               onPointerUp={(event) => endDraw(event, true)}
@@ -631,7 +693,7 @@ export default function Board() {
               </g>
               {TOKENS.map(({ id, order }) => {
                 const held = drag !== null && drag.id === id;
-                const point = drag !== null && drag.id === id ? drag.point : playback.point(id) ?? tokenPoint(board, id);
+                const point = drag !== null && drag.id === id ? drag.point : (playback.point(id) ?? tokenPoint(board, id));
                 const [x, y] = tokenAt(point, orientation);
                 return (
                   <g
@@ -645,7 +707,13 @@ export default function Board() {
                     tabIndex={0}
                     role="button"
                     aria-roledescription="movable token"
-                    aria-label={`${tokenName(board, id)}. ${zone(id, point)}.`}
+                    aria-label={
+                      es
+                        ? id === "ball"
+                          ? "Balón"
+                          : `${id.startsWith("home") ? "Local" : "Visitante"} ${order + 1} ${roster.names[id] ?? ""}`
+                        : `${tokenName(board, id)}. ${zone(id, point)}.`
+                    }
                     aria-describedby={keysId}
                     onPointerDown={(event) => grab(event, id)}
                     onPointerMove={carry}
@@ -658,6 +726,21 @@ export default function Board() {
                     <g className="board-token-art">
                       <Nodes list={art[id].nodes} />
                     </g>
+                    {roster.names[id] && (
+                      <text
+                        y={scene.token * 0.88}
+                        fontSize={scene.token * 0.34}
+                        fontWeight="700"
+                        textAnchor="middle"
+                        fill="white"
+                        stroke="#0a2630"
+                        strokeWidth={scene.token * 0.11}
+                        paintOrder="stroke"
+                        pointerEvents="none"
+                      >
+                        {roster.names[id]}
+                      </text>
+                    )}
                     <g className="board-ring">
                       <Nodes list={art[id].ring} />
                     </g>
@@ -666,7 +749,11 @@ export default function Board() {
               })}
               {drag ? (
                 // The token in hand is drawn again on top of every other one.
-                <g className="board-lift" style={{ transform: `translate(${tokenAt(drag.point, orientation).join("px, ")}px)` }} aria-hidden="true">
+                <g
+                  className="board-lift"
+                  style={{ transform: `translate(${tokenAt(drag.point, orientation).join("px, ")}px)` }}
+                  aria-hidden="true"
+                >
                   <g transform="scale(1.14)">
                     <Nodes list={art[drag.id].nodes} />
                     <Nodes list={art[drag.id].ring} />
@@ -680,7 +767,12 @@ export default function Board() {
               const size = viewSize(way);
               const still = look(way, way === "portrait" ? 0.48 : 0.8);
               return (
-                <svg key={way} viewBox={`0 0 ${size.width} ${size.height}`} className={`board-svg board-${way}-only`} aria-hidden="true">
+                <svg
+                  key={way}
+                  viewBox={`0 0 ${size.width} ${size.height}`}
+                  className={`board-svg board-${way}-only`}
+                  aria-hidden="true"
+                >
                   <Pitch scene={still} lightId={`${lightId}-${way}`} />
                   <Tokens board={board} scene={still} />
                 </svg>
@@ -688,7 +780,13 @@ export default function Board() {
             })
           )}
         </div>
+        {lesson && es && (
+          <div className="study-name">
+            {exercises.find((e) => e.id === lesson)?.name ?? playNames[lesson] ?? "Formación " + lesson}
+          </div>
+        )}
         <PlayBar
+          es={es}
           steps={board.steps.length}
           step={board.step}
           playback={playback}
@@ -698,7 +796,9 @@ export default function Board() {
           onSample={loadSample}
         />
         <p id={keysId} className="sr-only">
-          Arrow keys move this token one metre. Hold Shift to move it five metres.
+          {es
+            ? "Usa las flechas para mover un metro o Mayús y las flechas para mover cinco."
+            : "Arrow keys move this token one metre. Hold Shift to move it five metres."}
         </p>
         <p className="sr-only" role="status" aria-live="polite">
           {message}
@@ -706,39 +806,112 @@ export default function Board() {
       </div>
 
       <div id="board-lineups" className="board-panel" tabIndex={-1}>
-        <h2 className="sr-only">Lineups and image</h2>
-        <Lineup side="home" hint={`defends the ${facing[0]} goal`} current={board.home.formation} onPick={(f) => pickFormation("home", f)} />
-        <Lineup side="away" hint={`defends the ${facing[1]} goal`} current={board.away.formation} onPick={(f) => pickFormation("away", f)} />
+        <h2 className="sr-only">{es ? "Alineaciones e imagen" : "Lineups and image"}</h2>
+        <Lineup
+          es={es}
+          squad={roster.names.home}
+          side="home"
+          hint={es ? facing[0] : `defends the ${facing[0]} goal`}
+          current={board.home.formation}
+          onPick={(f) => pickFormation("home", f)}
+        />
+        <Lineup
+          es={es}
+          squad={roster.names.away}
+          side="away"
+          hint={es ? facing[1] : `defends the ${facing[1]} goal`}
+          current={board.away.formation}
+          onPick={(f) => pickFormation("away", f)}
+        />
         <div className="board-actions">
-          <button type="button" onClick={save} disabled={!orientation || shot === "busy"} aria-busy={shot === "busy"} className="board-primary">
+          <RosterEditor es={es} {...roster} />
+          {board.steps.length === 1 && (
+            <button
+              type="button"
+              className="board-primary"
+              onClick={() => {
+                const next = passingDrill(board);
+                commit(next);
+                playback.start(next.steps);
+              }}
+            >
+              {es ? "Simular pases con mi once" : "Simulate a passing drill"}
+            </button>
+          )}
+          {lesson && (
+            <>
+              <button
+                type="button"
+                className="board-quiet"
+                onClick={() => {
+                  const original = resolveLesson(lesson);
+                  if (original) {
+                    playback.stop();
+                    commit(original);
+                  }
+                }}
+              >
+                {es ? "Reiniciar ejercicio" : "Restart exercise"}
+              </button>
+              <a
+                className="board-quiet"
+                href={es ? "/pizarra" : "/board"}
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.history.replaceState(null, "", window.location.pathname);
+                  window.location.reload();
+                }}
+              >
+                {es ? "Volver a mi pizarra" : "Back to my board"}
+              </a>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={save}
+            disabled={!orientation || shot === "busy"}
+            aria-busy={shot === "busy"}
+            className="board-primary"
+          >
             <DownloadIcon />
-            {shot === "busy" ? "Making the image…" : "Save as PNG"}
+            {shot === "busy" ? (es ? "Preparando…" : "Making the image…") : es ? "Guardar PNG" : "Save as PNG"}
           </button>
           <button type="button" onClick={reset} disabled={untouched} className="board-quiet">
             <ResetIcon className="h-4 w-4" />
-            Reset board
+            {es ? "Restablecer pizarra" : "Reset board"}
           </button>
           {shot === "done" ? (
             <p className="board-note">
               <CheckIcon className="h-4 w-4 shrink-0 text-pitch-bright" />
-              <span>Saved to your downloads as {exportName(board)}</span>
+              <span>
+                {es ? "Se guardó como " : "Saved to your downloads as "}
+                {exportName(board)}
+              </span>
             </p>
           ) : null}
           {shot === "error" ? (
             <p className="board-note" role="alert">
               <AlertIcon className="h-4 w-4 shrink-0 text-sun" />
-              <span>The image could not be made. Press Save as PNG again.</span>
+              <span>
+                {es
+                  ? "No se pudo crear la imagen. Vuelve a pulsar Guardar PNG."
+                  : "The image could not be made. Press Save as PNG again."}
+              </span>
             </p>
           ) : null}
           {storage === "on" ? (
             <p className="board-note">
               <CheckIcon className="h-4 w-4 shrink-0 text-pitch-bright" />
-              <span>Kept in this browser. No account needed.</span>
+              <span>{es ? "Se guarda en este navegador, sin cuenta." : "Kept in this browser. No account needed."}</span>
             </p>
           ) : (
             <p className="board-note">
               <AlertIcon className="h-4 w-4 shrink-0 text-sun" />
-              <span>This browser is not keeping the board: storage is off or the window is private. Save it as an image before you leave.</span>
+              <span>
+                {es
+                  ? "El navegador no guarda la pizarra. Descarga la imagen antes de salir."
+                  : "This browser is not keeping the board: storage is off or the window is private. Save it as an image before you leave."}
+              </span>
             </p>
           )}
         </div>

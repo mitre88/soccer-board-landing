@@ -14,6 +14,7 @@ export interface Pitch3DHandle {
 
 /** The board on the 3D pitch. three.js and the models arrive only when somebody opens it. */
 export function Pitch3D({
+  es,
   ref,
   board,
   camera,
@@ -23,6 +24,7 @@ export function Pitch3D({
   onState,
   onFlat,
 }: {
+  es: boolean;
   ref: Ref<Pitch3DHandle>;
   board: Board;
   camera: CameraName;
@@ -92,9 +94,13 @@ export function Pitch3D({
     return () => observer.disconnect();
   }, [stadium]);
 
-  useImperativeHandle(ref, () => ({
-    picture: () => (stadium ? stadium.picture() : Promise.reject(new Error("the pitch is not ready"))),
-  }), [stadium]);
+  useImperativeHandle(
+    ref,
+    () => ({
+      picture: () => (stadium ? stadium.picture() : Promise.reject(new Error("the pitch is not ready"))),
+    }),
+    [stadium],
+  );
 
   return (
     <>
@@ -103,33 +109,37 @@ export function Pitch3D({
         className="board-solid"
         data-ready={stadium ? "" : undefined}
         role="img"
-        aria-label="The board on a 3D pitch. Use the flat view to move the players with the keyboard."
+        aria-label={
+          es
+            ? "Pizarra en 3D. Usa la vista 2D para mover con el teclado."
+            : "The board on a 3D pitch. Use the flat view to move the players with the keyboard."
+        }
       />
       {stadium ? (
         <div className="board-zoom" role="group" aria-label="Zoom">
-          <button type="button" aria-label="Closer" onClick={() => stadium.zoomBy(1.35)}>
+          <button type="button" aria-label={es ? "Acercar" : "Closer"} onClick={() => stadium.zoomBy(1.35)}>
             <PlusIcon className="h-4 w-4" />
           </button>
-          <button type="button" aria-label="Further" onClick={() => stadium.zoomBy(1 / 1.35)}>
+          <button type="button" aria-label={es ? "Alejar" : "Further"} onClick={() => stadium.zoomBy(1 / 1.35)}>
             <MinusIcon className="h-4 w-4" />
           </button>
         </div>
       ) : failed ? (
         <div className="board-veil" role="alert">
           <AlertIcon className="h-5 w-5 text-sun" />
-          <p>The 3D pitch could not start on this device.</p>
+          <p>{es ? "El campo 3D no se pudo iniciar en este dispositivo." : "The 3D pitch could not start on this device."}</p>
           <div>
             <button type="button" className="board-quiet" onClick={() => setAttempt(attempt + 1)}>
-              Try again
+              {es ? "Reintentar" : "Try again"}
             </button>
             <button type="button" className="board-quiet" onClick={onFlat}>
-              Use the flat board
+              {es ? "Volver a 2D" : "Use the flat board"}
             </button>
           </div>
         </div>
       ) : (
         <p className="board-loading" role="status">
-          Opening the 3D pitch…
+          {es ? "Abriendo el campo 3D…" : "Opening the 3D pitch…"}
         </p>
       )}
     </>

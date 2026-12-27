@@ -22,7 +22,7 @@ export default function TermsOfService() {
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-6 py-16">
+      <main lang="en" className="max-w-4xl mx-auto px-6 py-16">
         <h1 className="text-4xl font-black text-white mb-2">Terms of Service</h1>
         <p className="text-white/50 mb-12">Soccer Board — Nextechia</p>
 

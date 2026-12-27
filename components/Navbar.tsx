@@ -6,8 +6,9 @@ import { useEffect, useState } from "react";
 import { StoreLink } from "./StoreLink";
 
 const links = [
-  { label: "Features", href: "/#features" },
-  { label: "Formations", href: "/#formations" },
+  { label: "Español", href: "/" },
+  { label: "Features", href: "/en#features" },
+  { label: "Formations", href: "/en#formations" },
   { label: "Support", href: "/support" },
 ];
 
@@ -32,7 +33,7 @@ export default function Navbar() {
     >
       <div className={`${onBoard ? "max-w-[1480px]" : "max-w-7xl"} mx-auto px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-3`}>
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-3 shrink-0" aria-label="Soccer Board, home">
+        <Link href="/en" className="flex items-center gap-3 shrink-0" aria-label="Soccer Board, home">
           <span className="w-8 h-8 relative block">
             <svg viewBox="0 0 32 32" fill="none" className="w-full h-full" aria-hidden="true">
               <circle cx="16" cy="16" r="15" fill="#2E7D32" />

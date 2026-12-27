@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { appId, appName, listing, storeLink } from "@/lib/appStore";
+import "@fontsource-variable/manrope";
 import "./globals.css";
+import "./academy.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://soccer-board-landing.vercel.app"),
@@ -90,7 +92,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="es" className="dark">
       <head>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <meta name="theme-color" content="#0A0A0A" />

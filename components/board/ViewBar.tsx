@@ -3,6 +3,7 @@
 import type { CameraName } from "@/lib/play/camera";
 import { MoonIcon, SunIcon } from "./icons";
 
+const spanish = { broadcast: "TV", behind: "Portería", ball: "Balón" };
 const VIEWS: { solid: boolean; name: string }[] = [
   { solid: false, name: "Flat" },
   { solid: true, name: "3D" },
@@ -15,6 +16,7 @@ const CAMERAS: { id: CameraName; name: string; short: string }[] = [
 
 /** Above the pitch: flat or 3D and, in 3D, the camera and the time of day. */
 export function ViewBar({
+  es,
   solid,
   onView,
   camera,
@@ -23,6 +25,7 @@ export function ViewBar({
   onNight,
   ready,
 }: {
+  es: boolean;
   solid: boolean;
   onView: (solid: boolean) => void;
   camera: CameraName;
@@ -33,20 +36,32 @@ export function ViewBar({
 }) {
   return (
     <div className="board-views">
-      <div className="board-switch" role="group" aria-label="View">
+      <div className="board-switch" role="group" aria-label={es ? "Vista" : "View"}>
         {VIEWS.map((view) => (
-          <button key={view.name} type="button" aria-pressed={solid === view.solid} onClick={() => solid !== view.solid && onView(view.solid)}>
-            {view.name}
+          <button
+            key={view.name}
+            type="button"
+            aria-pressed={solid === view.solid}
+            onClick={() => solid !== view.solid && onView(view.solid)}
+          >
+            {es && !view.solid ? "2D" : view.name}
           </button>
         ))}
       </div>
       {solid ? (
         <>
-          <div className="board-switch board-cameras" role="group" aria-label="Camera">
+          <div className="board-switch board-cameras" role="group" aria-label={es ? "Cámara" : "Camera"}>
             {CAMERAS.map(({ id, name, short }) => (
-              <button key={id} type="button" disabled={!ready} aria-label={name} aria-pressed={camera === id} onClick={() => onCamera(id)}>
-                <span className="board-long">{name}</span>
-                <span className="board-short">{short}</span>
+              <button
+                key={id}
+                type="button"
+                disabled={!ready}
+                aria-label={es ? spanish[id] : name}
+                aria-pressed={camera === id}
+                onClick={() => onCamera(id)}
+              >
+                <span className="board-long">{es ? spanish[id] : name}</span>
+                <span className="board-short">{es ? spanish[id] : short}</span>
               </button>
             ))}
           </div>
@@ -55,8 +70,8 @@ export function ViewBar({
             className="board-sky"
             disabled={!ready}
             aria-pressed={night}
-            aria-label="Night match"
-            title={night ? "Play by day" : "Play at night"}
+            aria-label={es ? "Partido nocturno" : "Night match"}
+            title={es ? (night ? "Día" : "Noche") : night ? "Play by day" : "Play at night"}
             onClick={() => onNight(!night)}
           >
             {night ? <MoonIcon /> : <SunIcon />}
